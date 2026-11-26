@@ -229,7 +229,7 @@ try {
   const transferCard = transferPage.locator("#task-list .task-card").filter({ hasText: "HTML 页面已有待办" });
   assert.equal(await transferCard.locator(".task-description").textContent(), "切换到本地服务时应保留正文");
   assert.equal(await transferPage.locator("#pinned-list h3").filter({ hasText: "HTML 页面已有待办" }).count(), 1);
-  assert.equal(new URL(transferPage.url()).hash, "");
+  assert.equal(new URL(transferPage.url()).hash, "#todo");
   console.log("PASS: HTML 文件页面向本地服务迁移待办，合并已有内容并保留标题、正文和置顶。");
   assert.deepEqual(errors, []);
   console.log("PASS: 原有分组/拖拽/置顶/保存回归；独立标题、双星号标题、无闭合标记、编辑保存/取消/校验、正文换行、标题优先保留正文、折叠与置顶同步、刷新及本地恢复、320–1440px 布局。");

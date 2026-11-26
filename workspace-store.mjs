@@ -27,6 +27,7 @@ export function validateState(raw) {
     for (const field of ["homework", "longTerm"]) if (task[field] !== undefined && typeof task[field] !== "boolean") throw new Error("特殊分组标记无效");
     if (task.completed !== undefined && typeof task.completed !== "boolean") throw new Error("完成状态无效");
     if (task.completedAt !== undefined && !validTime(task.completedAt)) throw new Error("完成时间无效");
+    if (task.deletedAt !== undefined && !validTime(task.deletedAt)) throw new Error("删除时间无效");
     if (task.reviews !== undefined && (!Array.isArray(task.reviews) || task.reviews.length !== 4 || task.reviews.some(value => !validTime(value)))) throw new Error("复习打卡状态无效");
     if (task.attachments !== undefined) {
       if (!Array.isArray(task.attachments) || task.attachments.length > taskRules.MAX_ATTACHMENTS_PER_TASK) throw new Error("附件列表无效或数量超过限制");
@@ -39,7 +40,7 @@ export function validateState(raw) {
     const completed = task.completed === true;
     const reviews = completed && Array.isArray(task.reviews) ? task.reviews.slice() : [0, 0, 0, 0];
     const attachments = (task.attachments || []).map(attachment => ({ id: attachment.id, name: attachment.name, size: attachment.size, ext: attachment.ext.toLowerCase() }));
-    return { id: task.id, title: task.content === undefined ? "" : task.title.trim(), content: task.content === undefined ? task.title.trim() : task.content.trim(), collapsed: task.collapsed === true, dueDate: task.dueDate ?? null, priority: task.priority ?? "normal", homework: task.homework === true, longTerm: task.longTerm === true, completed, completedAt: completed ? (task.completedAt ?? 0) : 0, reviews, attachments, createdAt: task.createdAt, pinnedAt: task.pinnedAt, groupId: task.groupId };
+    return { id: task.id, title: task.content === undefined ? "" : task.title.trim(), content: task.content === undefined ? task.title.trim() : task.content.trim(), collapsed: task.collapsed === true, dueDate: task.dueDate ?? null, priority: task.priority ?? "normal", homework: task.homework === true, longTerm: task.longTerm === true, completed, completedAt: completed ? (task.completedAt ?? 0) : 0, deletedAt: task.deletedAt ?? 0, reviews, attachments, createdAt: task.createdAt, pinnedAt: task.pinnedAt, groupId: task.groupId };
   });
   if (raw.dailyTasks !== undefined && (!Array.isArray(raw.dailyTasks) || raw.dailyTasks.length > 500)) throw new Error("每日任务列表无效或数量超过 500 项");
   const dailyIds = new Set();

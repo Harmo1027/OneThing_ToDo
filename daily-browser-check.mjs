@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { createTodoServer } from "./server.mjs";
-import { openDaily } from "./test-browser-helpers.mjs";
+import { enterTodoApp, openDaily } from "./test-browser-helpers.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.TODO_PLAYWRIGHT || "C:/Users/Harmo/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright");
 const parent = new URL("./.test-data/", import.meta.url);
@@ -23,6 +23,7 @@ try {
   await page.clock.install({ time: new Date("2026-11-10T23:59:30+08:00") });
   await page.clock.pauseAt(new Date("2026-11-10T23:59:31+08:00"));
   await page.goto(base);
+  await enterTodoApp(page);
   await page.locator("#calendar-view").waitFor({ state: "visible" });
   await openDaily(page);
   assert.equal(await page.locator("#daily-empty").isVisible(), true);
@@ -54,6 +55,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#daily-save-hint").textContent.includes("已保存到本地"));
   assert.equal(await page.locator("#daily-dialog").isVisible(), true);
   await page.locator("#daily-done").click();
+  await page.locator("#daily-dialog").waitFor({ state: "hidden" });
   assert.equal(await page.locator("#daily-dialog").isVisible(), false);
   await page.locator("#save-button").click();
   await page.waitForFunction(() => document.querySelector("#save-status").textContent === "已保存到本地");

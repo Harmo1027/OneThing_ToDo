@@ -71,7 +71,16 @@ try {
 
   await addTask("马上删掉");
   await page.locator("#task-list .task-card").filter({ hasText: "马上删掉" }).locator(".delete-button").click();
-  assert.equal(await statusText(), "已保存到本地", "新建待办后立即删除，不应残留待保存状态");
+  assert.equal(await statusText(), "有待保存的更改", "移入已删除也应计入待保存更改");
+  await hoverStatus();
+  assert.match(await popover.textContent(), /新增待办「马上删掉」/);
+  await status.focus();
+  await page.keyboard.press("Tab");
+  await page.locator('#system-groups [data-group-id="deleted"]').click();
+  await page.locator("#task-list .task-card").filter({ hasText: "马上删掉" }).locator(".purge-button").click();
+  await page.locator("#purge-confirm").click();
+  await page.locator("#purge-dialog").waitFor({ state: "hidden" });
+  assert.equal(await statusText(), "已保存到本地", "新建待办彻底删除后，不应残留待保存状态");
   assert.equal(await status.getAttribute("data-pending"), "false");
   assert.equal(await status.getAttribute("tabindex"), null);
   await status.hover();
@@ -106,7 +115,7 @@ try {
     "修改待办「阅读计划」：标题、截止日期改为 2027-12-31、优先级改为紧迫",
     "新增待办「新任务」",
     "移动待办「阅读计划」：工作 → 未分组",
-    "删除待办「散步」",
+    "移入已删除待办「散步」",
     "新增每日任务「拉伸」"
   ];
   const changes = await listTexts();
@@ -137,7 +146,7 @@ try {
   const restoredChanges = await listTexts();
   assert.equal(restoredChanges.length, 8);
   assert.ok(restoredChanges.some(text => text.includes("新建分组「学习」")));
-  assert.ok(restoredChanges.some(text => text.includes("删除待办「散步」")));
+  assert.ok(restoredChanges.some(text => text.includes("移入已删除待办「散步」")));
 
   await save();
   assert.equal(await status.getAttribute("data-pending"), "false");

@@ -29,6 +29,15 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   const dialog = page.locator("#background-dialog");
+  const openBackground = async () => {
+    await page.locator("#background-button").click();
+    await dialog.waitFor({ state: "visible" });
+    await dialog.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished.catch(() => {}))));
+  };
+  const closeBackground = async (selector = "#background-done") => {
+    await page.locator(selector).click();
+    await dialog.waitFor({ state: "hidden" });
+  };
   const state = () => page.evaluate(() => ({
     background: document.documentElement.dataset.background || null,
     backgroundVar: document.documentElement.style.getPropertyValue("--custom-bg-image"),
@@ -51,6 +60,11 @@ try {
     const match = getComputedStyle(card).backgroundColor.match(/rgba\([^)]*,\s*([\d.]+)\)$/);
     return match ? Number(match[1]) : 1;
   });
+  const waitForCardAlpha = expected => page.waitForFunction(value => {
+    const card = document.querySelector("#task-list .task-card");
+    const match = card && getComputedStyle(card).backgroundColor.match(/rgba\([^)]*,\s*([\d.]+)\)$/);
+    return Boolean(match) && Math.abs(Number(match[1]) - value) < .001;
+  }, expected, { timeout: 4000 });
   const setBackgroundBlur = value => page.locator("#background-blur").evaluate((input, value) => {
     input.value = String(value);
     input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -82,7 +96,7 @@ try {
   assert.match(await cardFilter(), /blur\(26px\)/, "卡片磨砂应比背景模糊更重");
   assert.ok(Math.abs(await cardBackgroundAlpha() - .62) < .001, "默认卡片透明度保持玻璃底色");
 
-  await page.locator("#background-button").click();
+  await openBackground();
   assert.equal(await dialog.evaluate(node => node.open), true);
   assert.equal(await page.locator("#background-remove").isDisabled(), true);
   assert.equal(await page.locator("#background-blur").isDisabled(), true);
@@ -119,7 +133,7 @@ try {
   assert.match(await cardFilter(), /blur\(26px\)/, "卡片磨砂与背景磨砂独立");
   assert.equal(await page.locator("#background-blur-value").textContent(), "32 px");
   await setCardTransparency(60);
-  await page.waitForTimeout(260);
+  await waitForCardAlpha(.4);
   current = await state();
   assert.equal(current.transparency, "60");
   assert.equal(current.transparencySaved, "60");
@@ -127,11 +141,11 @@ try {
   assert.ok(Math.abs(Number(current.cardAlphaScale) - 40 / 62) < .001, "透明度滑杆驱动底色透明缩放");
   assert.ok(Math.abs(await cardBackgroundAlpha() - .4) < .001, "60% 时卡片底色明显更透");
   await setCardTransparency(80);
-  await page.waitForTimeout(260);
+  await waitForCardAlpha(.2);
   assert.ok(Math.abs(await cardBackgroundAlpha() - .2) < .001, "80% 时卡片底色进一步变透");
   await setCardTransparency(60);
-  await page.waitForTimeout(260);
-  await page.locator("#background-done").click();
+  await waitForCardAlpha(.4);
+  await closeBackground();
   assert.equal(await dialog.evaluate(node => node.open), false);
   await page.screenshot({ path: path.join(dataDirectory, "background-light.png") });
 
@@ -160,7 +174,7 @@ try {
   for (const width of [375, 320]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `页面溢出 ${width}`);
-    await page.locator("#background-button").click();
+    await openBackground();
     assert.equal(await dialog.evaluate(node => node.open), true);
     assert.equal(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth), true, `背景弹窗溢出 ${width}`);
     const preview = await page.locator("#background-preview").boundingBox();
@@ -175,11 +189,11 @@ try {
     const transparencySlider = await page.locator("#card-transparency").boundingBox();
     assert.ok(transparencySlider && transparencySlider.x >= 0 && transparencySlider.x + transparencySlider.width <= width, `卡片透明度滑杆越界 ${width}`);
     if (width === 375) await page.screenshot({ path: path.join(dataDirectory, "background-mobile-dialog.png") });
-    await page.locator("#background-close").click();
+    await closeBackground("#background-close");
   }
 
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.locator("#background-button").click();
+  await openBackground();
   await page.locator("#background-remove").click();
   current = await state();
   assert.equal(current.background, null);
@@ -197,7 +211,7 @@ try {
   assert.equal(await page.locator("#background-preview").evaluate(node => node.classList.contains("has-image")), false);
   assert.match(await page.locator("#background-status").textContent(), /已恢复默认背景/);
   assert.match(await cardFilter(), /blur\(26px\)/, "移除背景后卡片恢复默认磨砂");
-  await page.locator("#background-done").click();
+  await closeBackground();
   await page.reload();
   await openTodo(page);
   current = await state();
@@ -223,7 +237,7 @@ try {
 
   assert.equal(await page.evaluate(() => localStorage.getItem("yijian.cardBlur.v1")), "26");
   assert.match(await cardFilter(), /blur\(26px\)/);
-  await page.locator("#background-button").click();
+  await openBackground();
   assert.equal(await dialog.evaluate(node => node.open), true);
   assert.equal(await page.locator("#card-blur").isVisible(), true);
   assert.equal(await page.locator("#card-blur").isDisabled(), false);
@@ -246,14 +260,14 @@ try {
   assert.equal(await page.locator("#card-blur-value").textContent(), "46 px");
   assert.equal(await page.evaluate(() => localStorage.getItem("yijian.cardBlur.v1")), "46");
   await page.screenshot({ path: path.join(dataDirectory, "background-card-blur.png"), fullPage: true });
-  await page.locator("#background-done").click();
+  await closeBackground();
   await page.reload();
   await openTodo(page);
   current = await state();
   assert.equal(current.cardBlurVar, "46px");
   assert.match(await cardFilter(), /blur\(46px\)/, "刷新后保留卡片磨砂滑杆值");
   assert.equal(await page.evaluate(() => localStorage.getItem("yijian.cardBlur.v1")), "46");
-  await page.locator("#background-button").click();
+  await openBackground();
   assert.equal(await page.locator("#card-blur").inputValue(), "46");
   await setCardBlur(26);
   assert.equal((await state()).cardBlurVar, "");
@@ -263,7 +277,7 @@ try {
   await page.waitForTimeout(260);
   assert.ok(Math.abs(await cardBackgroundAlpha() - .58) < .001, "深色主题恢复默认卡片透明度");
   assert.equal(await page.evaluate(() => localStorage.getItem("yijian.cardTransparency.v1")), "38");
-  await page.locator("#background-done").click();
+  await closeBackground();
 
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ result: "custom background passed", dataDirectory, savedBytes: restored.saved.length }));

@@ -66,8 +66,8 @@ try {
   await page.screenshot({ path: path.join(dataDirectory, "dark-daily.png") });
   await page.locator("#daily-done").click();
   assert.equal(await page.locator("#theme-toggle").getAttribute("aria-pressed"), "true");
-  assert.equal(await page.locator(".theme-sun").isVisible(), true);
-  assert.equal(await page.locator(".theme-moon").isVisible(), false);
+  assert.equal(await page.locator("#theme-toggle .theme-sun").isVisible(), true);
+  assert.equal(await page.locator("#theme-toggle .theme-moon").isVisible(), false);
   await page.screenshot({ path: path.join(dataDirectory, "dark-desktop.png"), fullPage: true });
   await page.locator("#theme-toggle").click();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
@@ -76,7 +76,7 @@ try {
   assert.equal(await bg(page, "html"), "rgb(247, 249, 252)");
   assert.equal(await bg(page, '#task-list .task-card:has-text("深色模式检查")'), "rgba(255, 255, 255, 0.62)");
   assert.match(await page.locator("#task-list .task-card").first().evaluate(el => getComputedStyle(el).backdropFilter), /blur\(26px\)/, "浅色卡片应有更重的液态玻璃背景模糊");
-  assert.equal(await page.locator(".theme-moon").isVisible(), true);
+  assert.equal(await page.locator("#theme-toggle .theme-moon").isVisible(), true);
   await page.screenshot({ path: path.join(dataDirectory, "light-desktop.png"), fullPage: true });
   await page.reload();
   await openTodo(page);

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0078d4" />
-  <title>计划日历 · 一件</title>
+  <title>一件 · 总主页</title>
   <script src="task-rules.js"></script>
   <script src="markdown.js"></script>
   <link rel="stylesheet" href="styles.css" />
@@ -40,13 +40,70 @@
     <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></symbol>
     <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
     <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M4 4h5a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H4zM20 4h-5a3 3 0 0 0-3 3v14a3 3 0 0 1 3-3h5z"/></symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
   </svg>
 
-  <div class="app-shell">
+  <main id="portal-view" class="portal-view" aria-labelledby="portal-title">
+    <header class="portal-header">
+      <a class="portal-brand" href="#home" aria-label="一件，总主页">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check" /></svg></span>
+        <span class="portal-brand-copy"><strong>一件</strong><span>ONE PLACE</span></span>
+      </a>
+      <div class="portal-header-actions">
+        <time id="portal-date" class="portal-date"></time>
+        <button id="portal-theme-toggle" class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" title="切换到深色模式" aria-label="切换到深色模式"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-moon" /></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sun" /></svg></button>
+      </div>
+    </header>
+
+    <div class="portal-body">
+      <section class="portal-intro">
+        <p class="eyebrow">PERSONAL SPACE · 总主页</p>
+        <h1 id="portal-title">把今天安放好<span class="heading-dot">.</span></h1>
+        <p>一件事，一段学习，都从这里开始。</p>
+      </section>
+
+      <section class="portal-apps" aria-label="选择要进入的系统">
+        <a class="portal-app portal-app-todo" href="#todo" data-entry="todo" aria-label="进入待办系统">
+          <div class="portal-app-top"><span class="portal-app-number">01</span><span class="portal-app-status is-ready">已接入</span></div>
+          <span class="portal-app-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grid" /></svg></span>
+          <div class="portal-app-copy">
+            <p class="portal-app-en">ONE THING · TODO</p>
+            <h2>待办</h2>
+
+          </div>
+          <ul class="portal-app-tags" aria-label="待办模块">
+            <li>待办清单</li><li>计划日历</li>
+          </ul>
+          <div class="portal-app-foot"><span id="portal-todo-summary">正在读取待办…</span><span class="portal-app-enter">进入待办 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron" /></svg></span></div>
+        </a>
+
+        <a class="portal-app portal-app-learning" href="#learning" data-entry="learning" aria-label="进入学习系统">
+          <div class="portal-app-top"><span class="portal-app-number">02</span><span class="portal-app-status is-ready">4 个模块已接入</span></div>
+          <span class="portal-app-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-book" /></svg></span>
+          <div class="portal-app-copy">
+            <p class="portal-app-en">LEARNING · SYSTEM</p>
+            <h2>学习系统</h2>
+
+          </div>
+          <ul class="portal-app-tags" aria-label="学习系统模块">
+            <li>课表</li><li>艾宾浩斯</li><li>专注钟</li><li>知识内容</li>
+          </ul>
+          <div class="portal-app-foot"><span>课表 + 知识内容 + 艾宾浩斯 + 专注钟</span><span class="portal-app-enter">进入学习 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron" /></svg></span></div>
+        </a>
+      </section>
+
+    </div>
+
+    <footer class="portal-footer"><span>一件 / ONE PLACE, ONE THING.</span><span>HOME · FRAMEWORK 0.1</span></footer>
+  </main>
+
+  <div id="app-shell" class="app-shell" hidden>
     <aside class="sidebar" aria-label="待办分组">
-      <a class="brand" href="./" aria-label="一件，首页"><span class="brand-mark"><svg viewBox="0 0 24 24"><use href="#icon-check" /></svg></span><span>一件<span class="brand-caption">让每一件事，各就各位。</span></span></a>
+      <a class="brand" href="#home" aria-label="一件，返回总主页" title="返回总主页"><span class="brand-mark"><svg viewBox="0 0 24 24"><use href="#icon-check" /></svg></span><span>一件<span class="brand-caption">让每一件事，各就各位。</span></span></a>
       <div class="sidebar-section-label">工作空间 <span>WORKSPACE</span></div>
-      <nav id="workspace-switcher" class="workspace-switcher" aria-label="切换工作空间"><button type="button" class="workspace-button" data-workspace="todo" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grid" /></svg><span class="workspace-copy"><strong>待办清单</strong><span>按分组整理</span></span></button><button type="button" class="workspace-button active" data-workspace="calendar" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-calendar" /></svg><span class="workspace-copy"><strong>计划日历</strong><span>按截止日期查看</span></span></button><button type="button" class="workspace-button" data-workspace="review" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-memory" /></svg><span class="workspace-copy"><strong>艾宾浩斯</strong><span>按遗忘曲线复习</span></span></button><button type="button" class="workspace-button" data-workspace="focus" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-timer" /></svg><span class="workspace-copy"><strong>专注钟</strong><span>全屏专注计时</span></span></button></nav>
+      <nav id="workspace-switcher" class="workspace-switcher" aria-label="切换工作空间"><button type="button" class="workspace-button" data-workspace="todo" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grid" /></svg><span class="workspace-copy"><strong>待办清单</strong><span>按分组整理</span></span></button><button type="button" class="workspace-button active" data-workspace="calendar" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-calendar" /></svg><span class="workspace-copy"><strong>计划日历</strong><span>按截止日期查看</span></span></button></nav>
       <div class="sidebar-section-label groups-label">待办分组 <span>GROUPS</span></div>
       <nav id="system-groups" aria-label="全部、未分组与特殊分组"></nav>
       <div class="group-heading"><h2>我的分组</h2><button id="add-group-button" class="icon-button" type="button" aria-label="新建分组" title="新建分组"><svg viewBox="0 0 24 24"><use href="#icon-plus" /></svg></button></div>
@@ -56,25 +113,25 @@
     </aside>
 
     <div class="content-shell">
-      <header class="topbar"><div class="breadcrumb">我的工作空间 <svg viewBox="0 0 24 24"><use href="#icon-chevron" /></svg><span id="breadcrumb-current">计划日历</span></div><div class="topbar-actions"><span class="save-status-wrap"><span id="save-status" class="save-status" role="status">浏览器自动保存</span><div id="save-changes-popover" class="save-changes-popover" role="tooltip" hidden><div class="save-changes-heading"><strong>待保存的更改</strong><span id="save-changes-count" class="save-changes-count"></span></div><ul id="save-changes-list" class="save-changes-list"></ul><p class="save-changes-hint">这些更改尚未写入本地文件，点击「本地保存」即可保存。</p></div></span><button id="background-button" class="background-button" type="button" title="自定义背景" aria-label="自定义背景" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-image" /></svg></button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" title="切换到深色模式" aria-label="切换到深色模式"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-moon" /></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sun" /></svg></button><button id="daily-button" class="daily-button" type="button" title="查看和编辑每日任务" aria-label="每日任务" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-daily" /></svg><span>每日任务</span></button><button id="save-button" class="save-button" type="button"><svg viewBox="0 0 24 24"><use href="#icon-save" /></svg><span>本地保存</span></button></div></header>
+      <header class="topbar"><div class="breadcrumb"><a class="breadcrumb-home" href="#home" title="返回总主页">总主页</a><svg viewBox="0 0 24 24"><use href="#icon-chevron" /></svg><span id="breadcrumb-current">计划日历</span></div><div class="topbar-actions"><span class="save-status-wrap"><span id="save-status" class="save-status" role="status">浏览器自动保存</span><div id="save-changes-popover" class="save-changes-popover" role="tooltip" hidden><div class="save-changes-heading"><strong>待保存的更改</strong><span id="save-changes-count" class="save-changes-count"></span></div><ul id="save-changes-list" class="save-changes-list"></ul><p class="save-changes-hint">这些更改尚未写入本地文件，点击「本地保存」即可保存。</p></div></span><button id="background-button" class="background-button" type="button" title="自定义背景" aria-label="自定义背景" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-image" /></svg></button><button id="theme-toggle" class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" title="切换到深色模式" aria-label="切换到深色模式"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-moon" /></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sun" /></svg></button><button id="daily-button" class="daily-button" type="button" title="查看和编辑每日任务" aria-label="每日任务" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-daily" /></svg><span>每日任务</span></button><button id="save-button" class="save-button" type="button"><svg viewBox="0 0 24 24"><use href="#icon-save" /></svg><span>本地保存</span></button></div></header>
       <div id="connection-warning" class="connection-warning" role="status" hidden></div>
       <main id="todo-view" class="board-layout" hidden>
         <section class="main-panel" aria-labelledby="page-title">
-          <div class="page-heading"><div><p class="eyebrow" id="today-label"></p><h1 id="page-title">全部待办<span class="heading-dot">.</span></h1><p class="page-description" id="page-description">把脑海里的事记下来，把专注留给当下。</p></div><div class="heading-art" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div>
+          <div class="page-heading"><div><p class="eyebrow" id="today-label"></p><h1 id="page-title">全部待办<span class="heading-dot">.</span></h1><p class="page-description" id="page-description"></p></div><div class="heading-art" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div>
           <form id="add-form" class="add-form" autocomplete="off"><div class="composer-fields"><label class="sr-only" for="task-heading">待办标题（选填）</label><input id="task-heading" name="heading" type="text" placeholder="标题（选填）" maxlength="120" /><label class="sr-only" for="task-input">待办正文（选填）</label><textarea id="task-input" name="task" rows="2" placeholder="记下待办正文，支持 Markdown…" maxlength="5000" aria-describedby="title-syntax-hint"></textarea></div><button class="add-button" type="submit"><span>添加待办</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus" /></svg></button></form>
           <p id="title-syntax-hint" class="syntax-hint">支持 **标题** 正文，或 **标题 后换行写正文。正文支持 Markdown：标题、列表、加粗、斜体、代码、引用和链接；未填写单独标题时，正文开头的 **…** 作为标题标记。Enter 添加，Shift+Enter 换行。</p>
           <div id="task-options" class="task-options"><label for="task-due-date"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-clock" /></svg>截止日期<input id="task-due-date" type="date" min="0001-01-01" max="9999-12-31" form="add-form" /></label><label for="task-priority">优先级<select id="task-priority" form="add-form"><option value="normal" selected>一般</option><option value="urgent">紧迫</option></select></label><span class="deadline-hint">不足 3 天自动变紧迫</span></div>
           <fieldset id="add-special-options" class="special-options"><legend>特殊分组（可多选）</legend><label for="task-homework"><input id="task-homework" type="checkbox" form="add-form" /><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-homework" /></svg>作业</label><label for="task-longTerm"><input id="task-longTerm" type="checkbox" form="add-form" /><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-longterm" /></svg>长期事项</label><span>可与原分组共存，不改变文件位置</span></fieldset>
           <div id="input-caption" class="input-caption"><span id="add-destination">新待办的文件位置：「未分组」</span><span><kbd>Enter</kbd> 快速添加</span></div>
-          <div id="list-toolbar" class="list-toolbar"><div><h2 id="list-heading">待办事项</h2><span id="task-count" class="count-badge">0</span></div><div class="list-toolbar-actions"><span class="drag-caption"><svg viewBox="0 0 24 24"><use href="#icon-grip" /></svg>拖动卡片到左侧分组</span><button id="toggle-cards" class="cards-toggle" type="button" data-action="collapse" aria-label="折叠全部卡片" title="一键折叠当前页的所有卡片" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-fold" /></svg><span>全部折叠</span></button></div></div>
+          <div id="list-toolbar" class="list-toolbar"><div><h2 id="list-heading">待办事项</h2><span id="task-count" class="count-badge">0</span></div><div class="list-toolbar-actions"><span class="drag-caption"><svg viewBox="0 0 24 24"><use href="#icon-grip" /></svg>拖动卡片到左侧分组</span><button id="clear-trash" class="trash-clear-button" type="button" title="彻底删除已删除区域中的全部待办" hidden>清空已删除</button><button id="toggle-cards" class="cards-toggle" type="button" data-action="collapse" aria-label="折叠全部卡片" title="一键折叠当前页的所有卡片" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-fold" /></svg><span>全部折叠</span></button></div></div>
           <ul id="task-list" class="task-grid" aria-labelledby="list-heading"></ul>
           <section id="completed-section" class="completed-section" aria-labelledby="completed-heading" hidden><div class="completed-heading"><div><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-check" /></svg><h2 id="completed-heading">已完成</h2><span id="completed-count" class="count-badge">0</span></div><div class="completed-heading-tools"><span id="completed-hint" class="completed-hint">原分组保持不变，可随时取消完成</span><button id="toggle-completed-cards" class="cards-toggle" type="button" data-action="collapse" aria-label="折叠全部卡片" title="一键折叠当前页的所有卡片" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-fold" /></svg><span>全部折叠</span></button></div></div><ul id="completed-list" class="task-grid completed-grid" aria-labelledby="completed-heading"></ul></section>
-          <div id="empty-state" class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><use href="#icon-inbox" /></svg><span>+</span></div><h3 id="empty-title">给今天一个轻盈的开始</h3><p id="empty-description">添加第一件待办，慢慢来，也很好。</p><button id="start-button" type="button">记下第一件事 <span>↗</span></button></div>
+          <div id="empty-state" class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><use id="empty-icon-use" href="#icon-inbox" /></svg><span id="empty-icon-plus">+</span></div><h3 id="empty-title">给今天一个轻盈的开始</h3><p id="empty-description">添加第一件待办，慢慢来，也很好。</p><button id="start-button" type="button">记下第一件事 <span>↗</span></button></div>
           <div class="board-footer"><span><span class="online-dot"></span><span id="list-summary">0 件待办</span></span><span>一次一件，刚刚好。</span></div>
         </section>
-        <aside class="pinned-panel" aria-label="要紧的事与置顶待办">
+        <aside id="pinned-panel" class="pinned-panel" aria-label="要紧的事与置顶待办">
           <section id="urgent-section" class="urgent-section" aria-labelledby="urgent-heading" aria-roledescription="轮播"><div class="pinned-heading urgent-heading"><div><svg viewBox="0 0 24 24"><use href="#icon-bolt" /></svg><h2 id="urgent-heading">要紧的事</h2><span id="urgent-count" class="count-badge">0</span></div><button id="urgent-pause" class="carousel-pause" type="button" aria-pressed="false" hidden>暂停轮播</button></div><p class="pinned-description">先给要紧的事，留一点时间。</p><div id="urgent-viewport" class="urgent-viewport"><ul id="urgent-list" class="pinned-list urgent-list" aria-label="所有分组的紧迫待办"></ul><div id="urgent-empty" class="urgent-empty"><svg viewBox="0 0 24 24"><use href="#icon-check" /></svg><p>暂时没有要紧的事</p><span>临近截止或标为紧迫的待办会出现在这里</span></div></div><div id="urgent-controls" class="carousel-controls" hidden><button id="urgent-prev" type="button" aria-label="上一件紧迫待办">←</button><span id="urgent-position">1 / 1</span><span class="carousel-note">每 3 秒切换</span><button id="urgent-next" type="button" aria-label="下一件紧迫待办">→</button></div></section>
-          <section aria-labelledby="pinned-heading"><div class="pinned-heading"><div><svg viewBox="0 0 24 24"><use href="#icon-pin" /></svg><h2 id="pinned-heading">置顶待办</h2><span id="pinned-count" class="count-badge">0</span></div><span class="always-visible">始终在这里</span></div><p class="pinned-description">重要的事，留在眼前。</p><ul id="pinned-list" class="pinned-list" aria-label="所有分组的置顶待办"></ul><div id="pinned-empty" class="pinned-empty"><svg viewBox="0 0 24 24"><use href="#icon-pin" /></svg><p>把重要的事置顶</p><span>切换分组时，它们依然在这里</span></div><div class="pinned-footer"><span class="tiny-square"></span>保持专注，从这一件开始。</div></section>
+          <section aria-labelledby="pinned-heading"><div class="pinned-heading"><div><svg viewBox="0 0 24 24"><use href="#icon-pin" /></svg><h2 id="pinned-heading">置顶待办</h2><span id="pinned-count" class="count-badge">0</span></div><span class="always-visible">始终在这里</span></div><p class="pinned-description">重要的事，留在眼前。</p><ul id="pinned-list" class="pinned-list" aria-label="所有分组的置顶待办"></ul><div id="pinned-empty" class="pinned-empty"><svg viewBox="0 0 24 24"><use href="#icon-pin" /></svg><p>把重要的事置顶</p><span>切换分组时，它们依然在这里</span></div></section>
         </aside>
       </main>
       <main id="calendar-view" class="calendar-view" aria-labelledby="calendar-month-title">
@@ -94,13 +151,142 @@
         </section>
         <div id="calendar-tooltip" class="calendar-tooltip" role="tooltip" hidden></div>
       </main>
+      <footer class="app-footer"><span>一件 / SIMPLE THINGS, CLEAR MIND.</span><span id="save-path" title="默认本地保存目录">Documents / Todo</span></footer>
+    </div>
+  </div>
+
+  <div id="learning-shell" class="learning-shell" hidden>
+    <aside class="sidebar learning-sidebar" aria-label="学习系统导航">
+      <a class="brand learning-brand" href="#home" aria-label="返回总主页" title="返回总主页"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-book" /></svg></span><span>学习<span class="brand-caption">把知识，慢慢留下来。</span></span></a>
+      <div class="sidebar-section-label">学习空间 <span>LEARNING</span></div>
+      <nav class="learning-nav" aria-label="学习模块">
+        <button class="learning-nav-item active" type="button" data-learning-view="overview" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grid" /></svg><span class="learning-nav-copy"><strong>学习总览</strong><span>框架首页</span></span><span class="learning-nav-state">当前</span></button>
+        <button class="learning-nav-item" type="button" data-learning-view="timetable"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-calendar" /></svg><span class="learning-nav-copy"><strong>课表</strong><span>课程与周次</span></span><span class="learning-nav-state">已接入</span></button>
+        <button class="learning-nav-item" type="button" data-learning-view="review"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-memory" /></svg><span class="learning-nav-copy"><strong>艾宾浩斯</strong><span>独立记忆曲线</span></span><span class="learning-nav-state">已接入</span></button>
+        <button class="learning-nav-item" type="button" data-learning-view="focus"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-timer" /></svg><span class="learning-nav-copy"><strong>专注钟</strong><span>全屏专注计时</span></span><span class="learning-nav-state">已接入</span></button>
+        <button class="learning-nav-item" type="button" data-learning-view="knowledge"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-book" /></svg><span class="learning-nav-copy"><strong>知识内容</strong><span>课程学习记录</span></span><span class="learning-nav-state">已接入</span></button>
+        <button class="learning-nav-item" type="button" title="功能待接入" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-clock" /></svg><span class="learning-nav-copy"><strong>学习记录</strong><span>待接入</span></span><span class="learning-nav-state">—</span></button>
+      </nav>
+      <div class="learning-sidebar-bottom">
+        <a class="learning-side-link" href="#todo"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grid" /></svg><span>切换到待办</span><small>TODO</small></a>
+        <a class="learning-side-link" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home" /></svg><span>返回总主页</span><small>HOME</small></a>
+      </div>
+    </aside>
+
+    <div class="learning-content-shell">
+      <header class="topbar learning-topbar">
+        <div class="breadcrumb"><a class="breadcrumb-home" href="#home" title="返回总主页">总主页</a><svg viewBox="0 0 24 24"><use href="#icon-chevron" /></svg><span id="learning-breadcrumb-current">学习总览</span></div>
+        <div class="topbar-actions"><span class="learning-version">FRAMEWORK · 0.4</span><button id="learning-theme-toggle" class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" title="切换到深色模式" aria-label="切换到深色模式"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-moon" /></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sun" /></svg></button></div>
+      </header>
+
+      <main id="learning-overview" class="learning-main" aria-labelledby="learning-title">
+        <section class="learning-hero">
+          <div class="learning-hero-copy">
+            <p class="eyebrow">LEARNING SYSTEM · 学习</p>
+            <h1 id="learning-title">学习系统<span class="heading-dot">.</span></h1>
+            <p>学习空间已成形，从课表记录学习内容，再交给知识内容与艾宾浩斯继续沉淀。</p>
+            <div class="learning-hero-actions"><a class="primary-button learning-action" href="#learning-timetable">查看课表</a><a class="secondary-button learning-action" href="#learning-knowledge">知识内容</a></div>
+          </div>
+          <div class="learning-hero-art" aria-hidden="true">
+            <span class="learning-orbit is-outer"></span><span class="learning-orbit is-inner"></span>
+            <span class="learning-art-icon"><svg viewBox="0 0 24 24"><use href="#icon-book" /></svg></span>
+            <span class="learning-art-spark is-one"><svg viewBox="0 0 24 24"><use href="#icon-spark" /></svg></span>
+            <span class="learning-art-spark is-two"><svg viewBox="0 0 24 24"><use href="#icon-spark" /></svg></span>
+          </div>
+        </section>
+
+        <section class="learning-modules" aria-labelledby="learning-modules-title">
+          <div class="learning-section-head"><div><h2 id="learning-modules-title">学习模块</h2><span>MODULES</span></div><span>4 个已接入</span></div>
+          <div class="learning-module-grid">
+            <a class="learning-module is-ready" href="#learning-timetable" data-learning-view="timetable"><span class="learning-module-number">01</span><span class="learning-module-icon"><svg viewBox="0 0 24 24"><use href="#icon-calendar" /></svg></span><h3>课表</h3><p>按周次查看课程、节次、教师与教室安排。</p><span class="learning-module-state">已接入</span></a>
+            <a class="learning-module is-ready" href="#learning-review" data-learning-view="review"><span class="learning-module-number">02</span><span class="learning-module-icon"><svg viewBox="0 0 24 24"><use href="#icon-memory" /></svg></span><h3>艾宾浩斯</h3><p>独立记忆条目、遗忘曲线与 1 / 3 / 7 / 15 天复习节奏。</p><span class="learning-module-state">已接入</span></a>
+            <a class="learning-module is-ready" href="#learning-focus" data-learning-view="focus"><span class="learning-module-number">03</span><span class="learning-module-icon"><svg viewBox="0 0 24 24"><use href="#icon-timer" /></svg></span><h3>专注钟</h3><p>自定义专注时长、全屏计时与可选待办关联。</p><span class="learning-module-state">已接入</span></a>
+            <a class="learning-module is-ready" href="#learning-knowledge" data-learning-view="knowledge"><span class="learning-module-number">04</span><span class="learning-module-icon"><svg viewBox="0 0 24 24"><use href="#icon-book" /></svg></span><h3>知识内容</h3><p>课程学习记录、复习进度与知识点沉淀。</p><span class="learning-module-state">已接入</span></a>
+            <article class="learning-module is-placeholder"><span class="learning-module-number">05</span><span class="learning-module-icon"><svg viewBox="0 0 24 24"><use href="#icon-clock" /></svg></span><h3>学习记录</h3><p>学习时长、进度与阶段回顾。</p><span class="learning-module-state">待接入</span></article>
+          </div>
+        </section>
+
+      </main>
+
+      <main id="timetable-view" class="timetable-view" aria-labelledby="timetable-page-title" hidden>
+        <section class="timetable-board">
+          <header class="timetable-head">
+            <div class="timetable-heading-copy">
+              <p class="eyebrow">课表 · TIMETABLE</p>
+              <h1 id="timetable-page-title">课表<span class="heading-dot">.</span></h1>
+              <p class="page-description">把课程、教师、教室和周次放在一张表里；点击课程记录今天的学习内容。</p>
+            </div>
+            <div class="timetable-head-actions">
+              <span id="timetable-term" class="timetable-term" hidden></span>
+              <button id="timetable-import" class="secondary-button timetable-import" type="button">导入课表</button>
+            </div>
+          </header>
+
+          <div id="timetable-empty" class="timetable-empty">
+            <span class="timetable-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-calendar" /></svg></span>
+            <h2>把这一学期的课表放进来</h2>
+            <p>导入课表 JSON 后，可按周次查看课程、节次、教师与教室。课表只保存在当前浏览器，不会上传。</p>
+            <button id="timetable-import-empty" class="primary-button" type="button">选择课表 JSON</button>
+            <span class="timetable-empty-hint">支持 <code>yijian.timetable.v1</code> 格式</span>
+          </div>
+
+          <div id="timetable-content" class="timetable-content" hidden>
+            <div class="timetable-toolbar">
+              <div class="timetable-summary"><strong id="timetable-summary">0 门课程</strong><span id="timetable-subtitle"></span></div>
+              <label class="timetable-week-control" for="timetable-week"><span>查看周次</span><select id="timetable-week"><option value="all">全部周次</option></select></label>
+            </div>
+            <div class="timetable-table-scroll">
+              <div id="timetable-grid" class="timetable-grid" role="table" aria-label="课程表"></div>
+            </div>
+            <div class="timetable-mobile">
+              <div id="timetable-day-tabs" class="timetable-day-tabs" role="tablist" aria-label="选择星期"></div>
+              <div id="timetable-day-list" class="timetable-day-list"></div>
+            </div>
+          </div>
+
+          <p class="timetable-privacy-note"><span class="online-dot"></span><span>课表数据只保存在当前浏览器。公开部署时请通过导入加载私有课表，不要把个人课表提交到仓库。</span></p>
+        </section>
+        <input id="timetable-file" class="sr-only" type="file" accept=".json,application/json" />
+      </main>
+
+      <main id="knowledge-view" class="knowledge-view" aria-labelledby="knowledge-page-title" hidden>
+        <section class="knowledge-board">
+          <header class="knowledge-head">
+            <div>
+              <p class="eyebrow">知识内容 · KNOWLEDGE</p>
+              <h1 id="knowledge-page-title">知识内容<span class="heading-dot">.</span></h1>
+              <p class="page-description">从课表记录的学习内容会汇总在这里，并与艾宾浩斯保持同步。</p>
+            </div>
+            <a class="primary-button knowledge-goto-timetable" href="#learning-timetable">从课表记录</a>
+          </header>
+
+          <div class="knowledge-stats">
+            <div><strong id="knowledge-record-count">0</strong><span>学习记录</span></div>
+            <div><strong id="knowledge-course-count">0</strong><span>涉及课程</span></div>
+            <div class="is-review"><strong id="knowledge-review-count">0</strong><span>复习中</span></div>
+          </div>
+
+          <section class="knowledge-panel" aria-labelledby="knowledge-list-title">
+            <div class="knowledge-list-head"><div><h2 id="knowledge-list-title">学习记录</h2><span id="knowledge-summary">还没有记录</span></div><span>按最近更新排列</span></div>
+            <ul id="knowledge-list" class="knowledge-list" aria-label="课程学习记录"></ul>
+            <div id="knowledge-empty" class="knowledge-empty">
+              <span class="knowledge-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-book" /></svg></span>
+              <h3>还没有课程学习记录</h3>
+              <p>回到课表，点击任意课程写下今天学了什么，内容会自动出现在这里并进入艾宾浩斯复习。</p>
+              <a class="secondary-button knowledge-empty-action" href="#learning-timetable">去课表记录</a>
+            </div>
+          </section>
+        </section>
+        <p class="knowledge-privacy-note"><span class="online-dot"></span><span>学习记录只保存在当前浏览器；同一天同一门课程再次保存会更新原内容。</span></p>
+      </main>
+
       <main id="review-view" class="review-view" aria-labelledby="review-page-title" hidden>
         <section class="review-board">
           <div class="page-heading review-heading">
             <div class="review-heading-copy">
               <p class="eyebrow">艾宾浩斯 · MEMORY CURVE</p>
               <h1 id="review-page-title">艾宾浩斯<span class="heading-dot">.</span></h1>
-              <p class="page-description">完成待办后，按 1 / 3 / 7 / 15 天复习，把记忆留得更久。</p>
+              <p class="page-description">用独立记忆条目，按 1 / 3 / 7 / 15 天复习，把记忆留得更久。</p>
             </div>
             <div class="review-stats" aria-label="记忆概况">
               <div class="review-stat"><strong id="review-active-count">0</strong><span>参与记忆</span></div>
@@ -111,24 +297,24 @@
           <div class="review-layout">
             <section class="review-chart-panel" aria-labelledby="review-chart-title">
               <div class="review-chart-head">
-                <div class="review-chart-copy"><h2 id="review-chart-title">遗忘曲线</h2><p>横轴是完成后的天数，纵轴是记忆保持率。</p></div>
+                <div class="review-chart-copy"><h2 id="review-chart-title">遗忘曲线</h2><p>横轴是加入记忆后的天数，纵轴是记忆保持率。</p></div>
                 <div class="review-legend" aria-label="图例"><span><i class="review-legend-dot is-point" aria-hidden="true"></i>参与记忆</span><span><i class="review-legend-dot is-due" aria-hidden="true"></i>今日待复习</span><span><i class="review-legend-line" aria-hidden="true"></i>复习节点</span></div>
               </div>
               <div id="review-chart" class="review-chart"></div>
-              <p class="review-chart-note">悬停或聚焦圆点可查看待办与复习进度；虚线为 1 / 3 / 7 / 15 天复习节点。</p>
+              <p class="review-chart-note">悬停或聚焦圆点可查看记忆条目与复习进度；虚线为 1 / 3 / 7 / 15 天复习节点。</p>
             </section>
             <aside class="review-due-panel" aria-labelledby="review-due-title">
               <div class="review-due-head">
                 <div class="review-due-heading"><h2 id="review-due-title" tabindex="-1">今日应记忆</h2><span id="review-due-badge" class="count-badge">0</span></div>
-                <p>按 1 / 3 / 7 / 15 天节奏打卡，4 次完成后自动移出复习列表。</p>
+                <p>独立记忆条目按 1 / 3 / 7 / 15 天节奏打卡，4 次完成后结束本轮记忆周期。</p>
               </div>
-              <ul id="review-due-list" class="review-due-list" aria-label="今日应记忆的待办"></ul>
+              <ul id="review-due-list" class="review-due-list" aria-label="今日应记忆的独立记忆条目"></ul>
               <div id="review-empty" class="review-empty">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-memory" /></svg>
-                <p id="review-empty-title">今天没有需要复习的待办</p>
-                <span id="review-empty-description">完成待办后，会按 1 / 3 / 7 / 15 天的节奏出现在这里。</span>
+                <p id="review-empty-title">今天没有需要复习的记忆条目</p>
+                <span id="review-empty-description">在课表点击课程并保存学习内容后，会自动生成记忆条目，并按 1 / 3 / 7 / 15 天的节奏出现在这里。</span>
               </div>
-              <p class="review-due-hint">当天打卡完成后会在下一次复习日再出现；4 次全部完成后移出复习。</p>
+              <p class="review-due-hint">当天打卡完成后会在下一次复习日再出现；4 次全部完成后结束本条记忆周期。</p>
             </aside>
           </div>
         </section>
@@ -139,7 +325,7 @@
             <div>
               <p class="eyebrow">专注钟 · DEEP FOCUS</p>
               <h1 id="focus-page-title">专注钟<span class="heading-dot">.</span></h1>
-              <p class="page-description">设定一段时间，关掉杂念，只做眼前的事。</p>
+              <p class="page-description">在学习区设定一段时间，关掉杂念，只做眼前的事。</p>
             </div>
           </div>
           <div class="focus-card">
@@ -170,13 +356,39 @@
           </div>
         </section>
       </main>
-      <footer class="app-footer"><span>一件 / SIMPLE THINGS, CLEAR MIND.</span><span id="save-path" title="默认本地保存目录">Documents / Todo</span></footer>
+
+      <footer class="app-footer learning-footer"><span>学习系统 / LEARNING FRAMEWORK</span><span>TIMETABLE + KNOWLEDGE + MEMORY + FOCUS · 0.4</span></footer>
     </div>
   </div>
+
+  <dialog id="study-dialog" class="study-dialog" aria-labelledby="study-dialog-title" aria-describedby="study-sync-hint">
+    <form id="study-form" novalidate>
+      <div class="study-dialog-head">
+        <div class="dialog-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-book" /></svg></div>
+        <div class="study-dialog-title-copy"><p class="eyebrow">学习明细 · STUDY LOG</p><h2 id="study-dialog-title">记录学习内容</h2></div>
+        <button id="study-close" class="icon-button" type="button" aria-label="关闭学习明细" title="关闭学习明细">×</button>
+      </div>
+      <div class="study-course-summary">
+        <span id="study-course-code" class="study-course-code"></span>
+        <strong id="study-course-name" class="study-course-name"></strong>
+        <p id="study-course-teacher" class="study-course-teacher"></p>
+        <div class="study-course-facts">
+          <div><span>教室</span><strong id="study-course-location">—</strong></div>
+          <div><span>节次</span><strong id="study-course-period">—</strong></div>
+          <div><span>日期</span><strong id="study-date">—</strong></div>
+        </div>
+      </div>
+      <label for="study-content">今天的学习内容</label>
+      <textarea id="study-content" rows="7" maxlength="5000" placeholder="写下今天这门课学到的概念、例题、疑问或笔记…" required></textarea>
+      <p id="study-sync-hint" class="study-sync-hint">保存后会同步到「知识内容」，并生成或更新「艾宾浩斯」中的记忆条目。</p>
+      <p id="study-error" class="field-error" role="alert"></p>
+      <div class="dialog-actions"><button id="study-cancel" class="secondary-button" type="button">取消</button><button class="primary-button" type="submit">保存学习记录</button></div>
+    </form>
+  </dialog>
   <dialog id="group-dialog" aria-labelledby="group-dialog-title"><form id="group-form"><div class="dialog-icon"><svg viewBox="0 0 24 24"><use href="#icon-folder" /></svg></div><h2 id="group-dialog-title">新建分组</h2><p>给相关的待办，建一个自己的文件夹。</p><label for="group-name">分组名称</label><input id="group-name" type="text" placeholder="例如：工作、学习、生活" maxlength="60" autocomplete="off" required /><p id="group-error" class="field-error" role="alert"></p><div class="dialog-actions"><button id="cancel-group" type="button" class="secondary-button">取消</button><button class="primary-button" type="submit">创建分组</button></div></form></dialog>
   <dialog id="edit-dialog" aria-labelledby="edit-dialog-title"><form id="edit-form"><div class="dialog-icon"><svg viewBox="0 0 24 24"><use href="#icon-edit" /></svg></div><h2 id="edit-dialog-title">编辑待办</h2><p>标题、正文、截止日期、优先级和特殊分组都可以修改。</p><label for="edit-title">标题（选填）</label><input id="edit-title" type="text" maxlength="120" placeholder="给这件事一个标题" /><label for="edit-content">正文（选填）</label><textarea id="edit-content" rows="7" maxlength="5000" placeholder="写下具体内容，也支持 **标题** 标记" aria-describedby="edit-syntax-hint"></textarea><p id="edit-syntax-hint" class="syntax-hint">未单独填写标题时，正文开头的 **…** 作为标题；已填写标题时正文按 Markdown 保留，可使用标题、列表、加粗、代码、引用和链接。Ctrl+Enter 保存。</p><div class="task-options edit-options"><label for="edit-due-date">截止日期<input id="edit-due-date" type="date" min="0001-01-01" max="9999-12-31" /></label><label for="edit-priority">优先级<select id="edit-priority"><option value="normal">一般</option><option value="urgent">紧迫</option></select></label></div><p class="syntax-hint">截止日期按当天 23:59 计算；剩余不足 72 小时或逾期时自动显示为紧迫。</p><fieldset class="special-options"><legend>特殊分组（可多选）</legend><label for="edit-homework"><input id="edit-homework" type="checkbox" />作业</label><label for="edit-longTerm"><input id="edit-longTerm" type="checkbox" />长期事项</label><span>不改变原分组及文件位置；长期事项不显示在全部待办和置顶区</span></fieldset><p id="edit-error" class="field-error" role="alert"></p><div class="dialog-actions"><button id="cancel-edit" type="button" class="secondary-button">取消</button><button class="primary-button" type="submit">保存修改</button></div></form></dialog>
   <dialog id="daily-dialog" aria-labelledby="daily-dialog-title" aria-describedby="daily-description"><div class="daily-dialog-header"><div class="dialog-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-daily" /></svg></div><button id="daily-close" class="icon-button" type="button" aria-label="关闭每日任务" title="关闭每日任务">×</button></div><p id="daily-date" class="daily-date"></p><h2 id="daily-dialog-title">每日任务</h2><p id="daily-description">清单只需填写一次，保存后每天沿用，想调整时再编辑。</p><div class="daily-progress"><span id="daily-summary" role="status">今天已完成 0 / 0</span><span>每天只重置完成勾选</span></div><progress id="daily-progress" max="1" value="0" aria-label="今日每日任务完成进度"></progress><ul id="daily-list" class="daily-list" aria-label="每日任务清单"></ul><div id="daily-empty" class="daily-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-daily" /></svg><p>给每一天，留几个小目标。</p><span>填写并保存一次即可，每天自动显示这份清单。</span></div><form id="daily-add-form" class="daily-add-form" autocomplete="off"><label for="daily-input" class="sr-only">新增每日任务</label><input id="daily-input" type="text" maxlength="200" placeholder="例如：阅读 20 分钟" required /><button class="primary-button" type="submit" aria-label="添加每日任务"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus" /></svg><span>添加</span></button></form><div class="daily-dialog-footer"><span id="daily-save-hint" role="status">清单自动保留在浏览器，点击「保存每日任务」可写入本地。</span><div class="daily-footer-actions"><button id="daily-save" class="secondary-button" type="button">保存每日任务</button><button id="daily-done" class="primary-button" type="button">开始今天</button></div></div></dialog>
-  <dialog id="background-dialog" aria-labelledby="background-dialog-title" aria-describedby="background-description"><div class="background-dialog-header"><div class="dialog-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-image" /></svg></div><button id="background-close" class="icon-button" type="button" aria-label="关闭自定义背景" title="关闭自定义背景">×</button></div><h2 id="background-dialog-title">自定义背景</h2><p id="background-description">选择一张图片作为工作空间背景。图片会自动压缩并保存在当前浏览器，显示时默认带一层高斯模糊，可在下方分别调节背景磨砂、卡片磨砂与卡片透明度。</p><div id="background-preview" class="background-preview"><img id="background-preview-image" alt="" /><div class="background-preview-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-image" /></svg><span>当前为默认背景</span></div></div><div id="background-blur-control" class="background-blur-control is-disabled"><label for="background-blur">背景磨砂强度 <output id="background-blur-value" for="background-blur">20 px</output></label><input id="background-blur" type="range" min="0" max="40" step="2" value="20" disabled aria-describedby="background-blur-hint" /><div class="background-blur-scale" aria-hidden="true"><span>清晰</span><span>柔雾</span></div><p id="background-blur-hint" class="background-blur-hint">数值越大，照片越朦胧；卡片磨砂与透明度可在下方单独调节。</p></div><div class="background-blur-control card-blur-control"><label for="card-blur">卡片磨砂强度 <output id="card-blur-value" for="card-blur">26 px</output></label><input id="card-blur" type="range" min="0" max="80" step="2" value="26" aria-describedby="card-blur-hint" /><div class="background-blur-scale" aria-hidden="true"><span>清晰</span><span>柔雾</span></div><p id="card-blur-hint" class="background-blur-hint">独立控制待办卡片的高斯模糊程度，0 表示不模糊；不影响背景磨砂。</p></div><div class="background-blur-control card-transparency-control"><label for="card-transparency">卡片透明度 <output id="card-transparency-value" for="card-transparency">38%</output></label><input id="card-transparency" type="range" min="0" max="80" step="2" value="38" aria-describedby="card-transparency-hint" /><div class="background-blur-scale" aria-hidden="true"><span>更实</span><span>更透</span></div><p id="card-transparency-hint" class="background-blur-hint">控制卡片玻璃底的透视程度；文字与图标保持清晰。</p></div><p id="background-status" class="background-status" role="status">图片仅保存在当前浏览器，不会写入待办文件。</p><input id="background-file" class="sr-only" type="file" accept="image/*" /><div class="background-dialog-actions"><button id="background-remove" class="secondary-button" type="button" disabled>移除背景</button><div><button id="background-pick" class="secondary-button" type="button">选择图片</button><button id="background-done" class="primary-button" type="button">完成</button></div></div></dialog>
+  <dialog id="background-dialog" aria-labelledby="background-dialog-title" aria-describedby="background-description"><div class="background-dialog-header"><div class="dialog-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-image" /></svg></div><button id="background-close" class="icon-button" type="button" aria-label="关闭自定义背景" title="关闭自定义背景">×</button></div><h2 id="background-dialog-title">自定义背景</h2><p id="background-description">选择一张图片作为工作空间背景。图片会自动压缩并保存在当前浏览器，显示时默认带一层高斯模糊，可在下方分别调节背景磨砂、卡片磨砂与卡片透明度。</p><div id="background-preview" class="background-preview"><img id="background-preview-image" alt="" /><div class="background-preview-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-image" /></svg><span>当前为默认背景</span></div></div><div id="background-blur-control" class="background-blur-control is-disabled"><label for="background-blur">背景磨砂强度 <output id="background-blur-value" for="background-blur">20 px</output></label><input id="background-blur" type="range" min="0" max="40" step="2" value="20" disabled aria-describedby="background-blur-hint" /><div class="background-blur-scale" aria-hidden="true"><span>清晰</span><span>柔雾</span></div><p id="background-blur-hint" class="background-blur-hint">数值越大，照片越朦胧；卡片磨砂与透明度可在下方单独调节。</p></div><div class="background-blur-control card-blur-control"><label for="card-blur">卡片磨砂强度 <output id="card-blur-value" for="card-blur">26 px</output></label><input id="card-blur" type="range" min="0" max="80" step="2" value="26" aria-describedby="card-blur-hint" /><div class="background-blur-scale" aria-hidden="true"><span>清晰</span><span>柔雾</span></div><p id="card-blur-hint" class="background-blur-hint">独立控制待办卡片的高斯模糊程度，0 表示不模糊；不影响背景磨砂。</p></div><div class="background-blur-control card-transparency-control"><label for="card-transparency">卡片透明度 <output id="card-transparency-value" for="card-transparency">38%</output></label><input id="card-transparency" type="range" min="0" max="80" step="2" value="38" aria-describedby="card-transparency-hint" /><div class="background-blur-scale" aria-hidden="true"><span>更实</span><span>更透</span></div><p id="card-transparency-hint" class="background-blur-hint">控制卡片玻璃底的透视程度；文字与图标保持清晰。</p></div><p id="background-status" class="background-status" role="status"></p><input id="background-file" class="sr-only" type="file" accept="image/*" /><div class="background-dialog-actions"><button id="background-remove" class="secondary-button" type="button" disabled>移除背景</button><div><button id="background-pick" class="secondary-button" type="button">选择图片</button><button id="background-done" class="primary-button" type="button">完成</button></div></div></dialog>
   <dialog id="import-dialog" aria-labelledby="import-dialog-title" aria-describedby="import-dialog-description">
     <div class="dialog-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-upload" /></svg></div>
     <h2 id="import-dialog-title">导入全部待办</h2>
@@ -185,6 +397,13 @@
     <p class="import-warning">导入会覆盖当前浏览器中的全部待办；附件文件不会包含在导入内容中。如果正在使用本地服务，导入后请再点击「本地保存」。</p>
     <p id="import-error" class="field-error" role="alert"></p>
     <div class="dialog-actions"><button id="import-cancel" class="secondary-button" type="button">取消</button><button id="import-confirm" class="primary-button" type="button">覆盖导入</button></div>
+  </dialog>
+  <dialog id="purge-dialog" aria-labelledby="purge-dialog-title" aria-describedby="purge-dialog-description">
+    <div class="dialog-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-trash" /></svg></div>
+    <h2 id="purge-dialog-title">彻底删除待办</h2>
+    <p id="purge-dialog-description"></p>
+    <p id="purge-dialog-warning" class="import-warning">彻底删除后无法恢复。若使用本地服务，附件文件会在下次「本地保存」时一并清理。</p>
+    <div class="dialog-actions"><button id="purge-cancel" class="secondary-button" type="button">取消</button><button id="purge-confirm" class="primary-button danger-button" type="button">彻底删除</button></div>
   </dialog>
   <dialog id="task-preview-dialog" class="task-preview-dialog" aria-label="待办详情">
     <article class="task-preview">

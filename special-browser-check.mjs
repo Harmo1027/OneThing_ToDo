@@ -40,7 +40,7 @@ try {
   await page.goto(base);
   await openTodo(page);
   assert.equal(await page.locator("#special-cards").count(), 0, "全部待办页不再显示作业与长期事项大卡片");
-  assert.equal(await page.locator("#workspace-switcher .workspace-button").count(), 4);
+  assert.equal(await page.locator("#workspace-switcher .workspace-button").count(), 2);
   const rootId = await add("普通任务");
   await card(rootId).locator(".pin-button").click();
   const homeId = await add("作业任务", { homework: true });

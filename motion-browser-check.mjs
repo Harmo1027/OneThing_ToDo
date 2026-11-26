@@ -4,7 +4,7 @@ import { mkdir, mkdtemp } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { createTodoServer } from "./server.mjs";
-import { openTodo, openCalendar } from "./test-browser-helpers.mjs";
+import { enterTodoApp, openTodo, openCalendar } from "./test-browser-helpers.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.TODO_PLAYWRIGHT || "C:/Users/Harmo/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright");
 const parent = new URL("./.test-data/", import.meta.url);
@@ -29,6 +29,7 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(base);
+  await enterTodoApp(page);
 
   assert.equal(await animationName(page, ".sidebar"), "none", "刷新时侧栏静止");
   assert.equal(await animationName(page, ".topbar"), "none", "刷新时顶栏静止");
@@ -92,6 +93,60 @@ try {
   assert.equal(await animationName(page, "#group-dialog", "::backdrop"), "backdrop-soften", "遮罩柔化过渡");
   await page.locator("#group-dialog").press("Escape");
   await page.locator("#group-dialog").waitFor({ state: "hidden" });
+
+  const dailyButtonRect = await page.locator("#daily-button").boundingBox();
+  await page.locator("#daily-button").click();
+  await page.locator("#daily-dialog").waitFor({ state: "visible" });
+  const dailyOpenMotion = await page.locator("#daily-dialog").evaluate((dialog, sourceRect) => {
+    const animation = dialog.getAnimations().find(item => item.effect.getTiming().duration === 480);
+    if (!animation) return null;
+    const frames = animation.effect.getKeyframes();
+    animation.pause();
+    return { name: getComputedStyle(dialog).animationName, backdrop: getComputedStyle(dialog, "::backdrop").animationName, first: frames[0], sourceRect };
+  }, dailyButtonRect);
+  assert.ok(dailyOpenMotion, "每日任务弹窗从按钮位置展开");
+  assert.equal(dailyOpenMotion.name, "none", "自定义形变接管每日任务入场");
+  assert.equal(dailyOpenMotion.first.filter, "blur(12px)");
+  assert.doesNotMatch(dailyOpenMotion.first.transform, /translate(0px, 0px)/, "每日任务起点位于触发按钮");
+  assert.equal(dailyOpenMotion.backdrop, "preview-backdrop-in", "每日任务使用强背景模糊");
+  await page.locator("#daily-dialog").evaluate(dialog => dialog.getAnimations().forEach(animation => animation.finish()));
+  await page.locator("#daily-close").click();
+  const dailyCloseMotion = await page.locator("#daily-dialog").evaluate(dialog => {
+    const animation = dialog.getAnimations().find(item => item.effect.getTiming().duration === 280);
+    return animation ? { fill: animation.effect.getTiming().fill, closing: dialog.classList.contains("is-closing"), backdrop: getComputedStyle(dialog, "::backdrop").animationName } : null;
+  });
+  assert.ok(dailyCloseMotion, "每日任务关闭时回缩");
+  assert.equal(dailyCloseMotion.fill, "forwards");
+  assert.equal(dailyCloseMotion.closing, true);
+  assert.equal(dailyCloseMotion.backdrop, "preview-backdrop-out");
+  await page.locator("#daily-dialog").waitFor({ state: "hidden" });
+
+  const backgroundButtonRect = await page.locator("#background-button").boundingBox();
+  await page.locator("#background-button").click();
+  await page.locator("#background-dialog").waitFor({ state: "visible" });
+  const backgroundOpenMotion = await page.locator("#background-dialog").evaluate((dialog, sourceRect) => {
+    const animation = dialog.getAnimations().find(item => item.effect.getTiming().duration === 480);
+    if (!animation) return null;
+    const frames = animation.effect.getKeyframes();
+    animation.pause();
+    return { name: getComputedStyle(dialog).animationName, backdrop: getComputedStyle(dialog, "::backdrop").animationName, first: frames[0], sourceRect };
+  }, backgroundButtonRect);
+  assert.ok(backgroundOpenMotion, "自定义背景弹窗从按钮位置展开");
+  assert.equal(backgroundOpenMotion.name, "none", "自定义形变接管自定义背景入场");
+  assert.equal(backgroundOpenMotion.first.filter, "blur(12px)");
+  assert.doesNotMatch(backgroundOpenMotion.first.transform, /translate(0px, 0px)/, "自定义背景起点位于触发按钮");
+  assert.equal(backgroundOpenMotion.backdrop, "preview-backdrop-in", "自定义背景使用强背景模糊");
+  await page.locator("#background-dialog").evaluate(dialog => dialog.getAnimations().forEach(animation => animation.finish()));
+  await page.locator("#background-close").click();
+  const backgroundCloseMotion = await page.locator("#background-dialog").evaluate(dialog => {
+    const animation = dialog.getAnimations().find(item => item.effect.getTiming().duration === 280);
+    return animation ? { fill: animation.effect.getTiming().fill, closing: dialog.classList.contains("is-closing"), backdrop: getComputedStyle(dialog, "::backdrop").animationName } : null;
+  });
+  assert.ok(backgroundCloseMotion, "自定义背景关闭时回缩");
+  assert.equal(backgroundCloseMotion.fill, "forwards");
+  assert.equal(backgroundCloseMotion.closing, true);
+  assert.equal(backgroundCloseMotion.backdrop, "preview-backdrop-out");
+  await page.locator("#background-dialog").waitFor({ state: "hidden" });
 
   await openTodo(page);
   await page.waitForTimeout(700);
@@ -227,6 +282,7 @@ try {
   const reducedErrors = [];
   reducedPage.on("pageerror", error => reducedErrors.push(error.message));
   await reducedPage.goto(base);
+  await enterTodoApp(reducedPage);
   assert.equal(await animationName(reducedPage, ".sidebar"), "none", "减弱动效时禁用侧栏动画");
   assert.equal(await animationName(reducedPage, "#calendar-view"), "none", "减弱动效时禁用视图动画");
   assert.equal(await style(reducedPage, "#calendar-view", "transitionDuration"), "0s", "减弱动效时禁用过渡");

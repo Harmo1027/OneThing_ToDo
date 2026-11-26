@@ -180,6 +180,32 @@ test("完成状态保存恢复，旧任务默认未完成并拒绝无效标记",
   assert.equal(validateState(legacy).tasks[0].completedAt, 0);
 });
 
+test("已删除状态保存恢复，旧任务默认未删除并拒绝无效时间", async () => {
+  const directory = await sandbox();
+  const store = createStore(directory);
+  const state = fixture();
+  assert.equal(validateState(state).tasks[0].deletedAt, 0);
+  state.tasks[0] = { ...state.tasks[0], completed: true, completedAt: 5000, deletedAt: 6000 };
+  const saved = await store.save(state, 0);
+  const restored = (await store.load()).state;
+  assert.equal(restored.tasks[0].deletedAt, 6000);
+  assert.equal(restored.tasks[0].completed, true);
+  assert.equal(restored.tasks[1].deletedAt, 0);
+  const file = JSON.parse(await readFile(path.join(directory, "task-root.todo.json"), "utf8"));
+  assert.equal(file.task.deletedAt, 6000);
+  restored.tasks[0].deletedAt = 0;
+  await store.save(restored, saved.revision);
+  assert.equal((await store.load()).state.tasks[0].deletedAt, 0);
+  for (const invalid of [{ deletedAt: -1 }, { deletedAt: "6000" }, { deletedAt: null }]) {
+    const bad = structuredClone(restored);
+    Object.assign(bad.tasks[0], invalid);
+    assert.throws(() => validateState(bad), /删除/);
+  }
+  const legacy = structuredClone(restored);
+  delete legacy.tasks[0].deletedAt;
+  assert.equal(validateState(legacy).tasks[0].deletedAt, 0);
+});
+
 test("艾宾浩斯复习打卡保存恢复，取消完成时重置并拒绝无效状态", async () => {
   const directory = await sandbox();
   const store = createStore(directory);

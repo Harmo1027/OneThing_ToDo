@@ -4,6 +4,7 @@ import { mkdir, mkdtemp } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { createTodoServer } from "./server.mjs";
+import { enterLearningApp } from "./test-browser-helpers.mjs";
 
 const { chromium } = createRequire(import.meta.url)(process.env.TODO_PLAYWRIGHT || "C:/Users/Harmo/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright");
 const parent = new URL("./.test-data/", import.meta.url);
@@ -44,16 +45,17 @@ try {
   const countdown = page.locator("#focus-countdown");
   const settle = async () => { await page.waitForFunction(() => { const frost = document.querySelector(".page-frost"); return !frost || frost.hidden; }, null, { timeout: 5000 }); await page.waitForTimeout(700); };
   const hideToast = () => page.evaluate(() => document.querySelector("#toast").classList.remove("visible"));
-  const openFocus = async () => { await page.locator('#workspace-switcher [data-workspace="focus"]').click(); await page.locator("#focus-view").waitFor({ state: "visible" }); await settle(); };
+  const openFocus = async () => { await page.locator('.learning-nav-item[data-learning-view="focus"]').click(); await page.locator("#focus-view").waitFor({ state: "visible" }); await settle(); };
   const startFocus = async () => { await start.click(); await overlay.waitFor({ state: "visible" }); await page.waitForTimeout(300); };
   const finishByShortcut = async () => { await page.keyboard.press("Meta+Escape"); await overlay.waitFor({ state: "hidden" }); await page.waitForTimeout(250); };
 
   await page.goto(base);
-  assert.equal(await page.locator("#workspace-switcher .workspace-button").count(), 4);
+  await enterLearningApp(page);
+  assert.equal(await page.locator(".learning-nav-item").count(), 6);
   await openFocus();
-  assert.equal(await page.locator("#breadcrumb-current").textContent(), "专注钟");
-  assert.equal(await page.title(), "专注钟 · 一件");
-  assert.equal(await page.locator('#workspace-switcher [data-workspace="focus"]').getAttribute("aria-current"), "page");
+  assert.equal(await page.locator("#learning-breadcrumb-current").textContent(), "专注钟");
+  assert.equal(await page.title(), "专注钟 · 学习系统 · 一件");
+  assert.equal(await page.locator('.learning-nav-item[data-learning-view="focus"]').getAttribute("aria-current"), "page");
   assert.equal(await page.locator("#focus-duration-display").textContent(), "25:00");
   assert.equal(await page.locator("#focus-minutes").inputValue(), "25");
   assert.equal(await page.locator(".focus-presets button.active").count(), 1);
@@ -101,7 +103,8 @@ try {
   assert.ok(taskVisibility.scrollHeight <= taskVisibility.clientHeight + 1, "中等长度待办内容应完整显示");
   assert.equal(await page.locator("#focus-overlay-status").textContent(), "未进入浏览器全屏，专注界面仍会保留。");
   assert.equal(await page.locator("#focus-reenter").isVisible(), true);
-  assert.equal(await page.evaluate(() => document.querySelector(".app-shell").inert), true);
+  assert.equal(await page.evaluate(() => document.querySelector("#learning-shell").inert), true);
+  assert.equal(await page.evaluate(() => document.querySelector("#app-shell").inert), true);
   assert.equal(await page.evaluate(() => document.body.classList.contains("focus-locked")), true);
   assert.equal(await page.evaluate(() => document.activeElement?.id), "focus-overlay-content");
   const overlayBox = await overlay.boundingBox();
@@ -116,9 +119,10 @@ try {
   assert.ok(Number(await page.locator("#focus-overlay-progress").evaluate(node => node.style.strokeDashoffset)) > 0, "进度环随专注时间推进");
   await finishByShortcut();
   assert.equal(await page.locator("#focus-feedback").textContent(), "本次专注 不到 1 分钟，已结束。");
-  assert.equal(await page.evaluate(() => document.querySelector(".app-shell").inert), false);
+  assert.equal(await page.evaluate(() => document.querySelector("#learning-shell").inert), false);
+  assert.equal(await page.evaluate(() => document.querySelector("#app-shell").inert), false);
   assert.equal(await page.evaluate(() => document.body.classList.contains("focus-locked")), false);
-  assert.equal(await page.title(), "专注钟 · 一件");
+  assert.equal(await page.title(), "专注钟 · 学习系统 · 一件");
 
   await startFocus();
   await page.keyboard.down("Escape");
@@ -145,11 +149,12 @@ try {
   await page.waitForTimeout(300);
   assert.equal(await page.locator("#focus-feedback").textContent(), "本次专注 1 分钟完成，休息一下。");
   assert.equal(await page.locator("#toast").textContent(), "专注完成，辛苦了");
-  assert.equal(await page.title(), "专注钟 · 一件");
+  assert.equal(await page.title(), "专注钟 · 学习系统 · 一件");
   assert.equal(await start.isEnabled(), true);
   await hideToast();
 
-  await page.locator('#workspace-switcher [data-workspace="calendar"]').click();
+  await page.locator('.learning-nav-item[data-learning-view="overview"]').click();
+  await page.locator("#learning-overview").waitFor({ state: "visible" });
   await settle();
   await openFocus();
   assert.equal(await page.locator("#focus-duration-display").textContent(), "01:00");
@@ -162,14 +167,14 @@ try {
   assert.equal(await page.locator("#focus-task-preview").isVisible(), true);
   assert.equal(await page.locator("#focus-task-preview-title").textContent(), "季度汇报");
 
-  await page.locator("#theme-toggle").click();
+  await page.locator("#learning-theme-toggle").click();
   await page.waitForTimeout(350);
   await settle();
   await startFocus();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
   await page.screenshot({ path: path.join(dataDirectory, "focus-overlay-dark.png"), fullPage: true });
   await finishByShortcut();
-  await page.locator("#theme-toggle").click();
+  await page.locator("#learning-theme-toggle").click();
   await page.waitForTimeout(350);
   await settle();
 
