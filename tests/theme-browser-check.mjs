@@ -1,12 +1,9 @@
-import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { createTodoServer } from "./server.mjs";
-import { openTodo } from "./test-browser-helpers.mjs";
-const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.TODO_PLAYWRIGHT || "C:/Users/Harmo/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright");
+import { createTodoServer } from "../server.mjs";
+import { openTodo, launchBrowser } from "./browser-helpers.mjs";
 const parent = new URL("./.test-data/", import.meta.url);
 await mkdir(parent, { recursive: true });
 const dataDirectory = await mkdtemp(path.join(fileURLToPath(parent), "theme-"));
@@ -16,7 +13,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const DARK = { page: "rgb(20, 24, 31)", surface: "rgb(27, 33, 43)", card: "rgba(34, 41, 55, 0.58)", dialog: "rgb(34, 41, 55)", ink: "rgb(230, 236, 245)", urgent: "rgba(48, 37, 68, 0.6)", special: "rgba(24, 44, 66, 0.6)" };
 let browser;
 try {
-  browser = await chromium.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", headless: true });
+  browser = await launchBrowser();
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, timezoneId: "Asia/Shanghai", colorScheme: "dark" });
   const page = await context.newPage();
   const errors = [];
@@ -113,7 +110,7 @@ try {
   await lightPage.waitForTimeout(100);
   assert.equal(await lightPage.evaluate(() => document.documentElement.dataset.theme), "light");
   const filePage = await context.newPage();
-  await filePage.goto(new URL("./index.html", import.meta.url).href);
+  await filePage.goto(new URL("../index.html", import.meta.url).href);
   await openTodo(filePage);
   assert.equal(await filePage.evaluate(() => document.documentElement.dataset.theme), "dark");
   await filePage.locator("#theme-toggle").click();

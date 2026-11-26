@@ -1,3 +1,26 @@
+import { createRequire } from "node:module";
+import { existsSync } from "node:fs";
+
+const require = createRequire(import.meta.url);
+const PLAYWRIGHT_DEFAULT = "C:/Users/Harmo/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright";
+const EDGE_DEFAULT = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+const EDGE_ALTERNATE = "C:/Program Files/Microsoft/Edge/Application/msedge.exe";
+
+function loadPlaywright() {
+  let lastError;
+  for (const candidate of [process.env.TODO_PLAYWRIGHT, "playwright", PLAYWRIGHT_DEFAULT].filter(Boolean)) {
+    try { return require(candidate); } catch (error) { lastError = error; }
+  }
+  throw new Error(`未找到 Playwright，请安装或设置 TODO_PLAYWRIGHT。${lastError ? `\n${lastError.message}` : ""}`);
+}
+
+const { chromium } = loadPlaywright();
+
+export async function launchBrowser() {
+  const executablePath = [process.env.TODO_EDGE, EDGE_DEFAULT, EDGE_ALTERNATE].filter(Boolean).find(candidate => existsSync(candidate));
+  return chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+}
+
 export async function enterTodoApp(page) {
   if (await page.locator("#portal-view").isVisible()) {
     await page.locator('#portal-view [data-entry="todo"]').click();

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, writeFile, access, mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createStore, validateState } from "./workspace-store.mjs";
-import { createTodoServer } from "./server.mjs";
+import { createStore, validateState } from "../workspace-store.mjs";
+import { createTodoServer } from "../server.mjs";
 
 const fixture = () => ({ version: 2, modifiedAt: Date.now(), groups: [{ id: "group-work", name: "工作" }, { id: "group-study", name: "学习" }], tasks: [{ id: "task-root", title: "未分组任务", groupId: null, createdAt: 1000, pinnedAt: 0 }, { id: "task-work", title: "分组与置顶", groupId: "group-work", createdAt: 2000, pinnedAt: 3000 }] });
 async function sandbox() {

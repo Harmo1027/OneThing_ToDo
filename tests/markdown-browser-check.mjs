@@ -1,12 +1,10 @@
-import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { createTodoServer } from "./server.mjs";
-import { openTodo } from "./test-browser-helpers.mjs";
+import { createTodoServer } from "../server.mjs";
+import { openTodo, launchBrowser } from "./browser-helpers.mjs";
 
-const { chromium } = createRequire(import.meta.url)(process.env.TODO_PLAYWRIGHT || "C:/Users/Harmo/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright");
 const parent = new URL("./.test-data/", import.meta.url);
 await mkdir(parent, { recursive: true });
 const dataDirectory = await mkdtemp(path.join(fileURLToPath(parent), "markdown-"));
@@ -35,7 +33,7 @@ const content = [
 ].join("\n");
 let browser;
 try {
-  browser = await chromium.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", headless: true });
+  browser = await launchBrowser();
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, timezoneId: "Asia/Shanghai", reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] });
   const page = await context.newPage();
   const errors = [];

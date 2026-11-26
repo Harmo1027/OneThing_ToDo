@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import rules from "./task-rules.js";
+import rules from "../task-rules.js";
 
 test("日期格式与闰年校验", () => {
   for (const date of ["2026-11-10", "2028-02-29", "0001-01-01", "9999-12-31"]) assert.equal(rules.validDueDate(date), true, date);

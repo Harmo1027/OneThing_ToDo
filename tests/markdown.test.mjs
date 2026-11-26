@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import markdown from "./markdown.js";
+import markdown from "../markdown.js";
 
 test("Markdown 检测与基础行内语法", () => {
   assert.equal(markdown.hasMarkdown("普通正文\n第二行"), false);

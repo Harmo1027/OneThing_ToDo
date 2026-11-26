@@ -1,12 +1,10 @@
-import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { createTodoServer } from "./server.mjs";
-import { enterLearningApp } from "./test-browser-helpers.mjs";
+import { createTodoServer } from "../server.mjs";
+import { enterLearningApp, launchBrowser } from "./browser-helpers.mjs";
 
-const { chromium } = createRequire(import.meta.url)(process.env.TODO_PLAYWRIGHT || "C:/Users/Harmo/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright");
 const parent = new URL("./.test-data/", import.meta.url);
 await mkdir(parent, { recursive: true });
 const dataDirectory = await mkdtemp(path.join(fileURLToPath(parent), "review-"));
@@ -36,7 +34,7 @@ const reviewSeed = [
 ];
 let browser;
 try {
-  browser = await chromium.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", headless: true });
+  browser = await launchBrowser();
   const context = await browser.newContext({ viewport: { width: 1440, height: 1100 }, timezoneId: "Asia/Shanghai" });
   await context.addInitScript(({ todoSeed, reviewSeed }) => {
     if (!localStorage.getItem("yijian.workspace.v2")) localStorage.setItem("yijian.workspace.v2", JSON.stringify(todoSeed));
