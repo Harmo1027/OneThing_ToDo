@@ -200,6 +200,16 @@ export function createStore(directory) {
         if (owned.format === "yijian.task.v2" && owned.task?.id === task.id) await unlink(filename);
       } catch { warnings.push("部分旧待办文件未能清理，当前保存与恢复不受影响"); }
     }
+    if (previous.state) {
+      const currentGroups = new Set(state.groups.map(group => group.id));
+      for (const group of previous.state.groups) {
+        if (currentGroups.has(group.id)) continue;
+        try { await rmdir(path.join(root, group.name)); }
+        catch (error) {
+          if (!["ENOENT", "ENOTEMPTY", "EEXIST"].includes(error.code)) warnings.push("部分旧分组文件夹未能清理，当前保存与恢复不受影响");
+        }
+      }
+    }
     return { revision, path: root, warnings: [...new Set(warnings)] };
   }
   return { root, load, save, saveAttachment, readAttachment };

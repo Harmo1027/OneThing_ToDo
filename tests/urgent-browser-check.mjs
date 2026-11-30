@@ -87,12 +87,14 @@ try {
   assert.equal(await page.locator("#edit-priority").inputValue(), "normal");
   await page.locator("#edit-due-date").fill("2026-11-25");
   await page.locator("#edit-form .primary-button").click();
+  await page.locator("#edit-dialog").waitFor({ state: "hidden" });
   assert.equal(await card("准备周四的分享").locator(".priority-badge").textContent(), "一般");
   assert.equal(await page.locator("#urgent-count").textContent(), "2");
   await card("准备周四的分享").locator(".edit-button").click();
   await page.locator("#edit-priority").selectOption("urgent");
   await page.locator("#edit-due-date").fill("");
   await page.locator("#edit-form .primary-button").click();
+  await page.locator("#edit-dialog").waitFor({ state: "hidden" });
   assert.equal(await page.locator("#urgent-count").textContent(), "3");
   await add("进入三天倒计时的任务", "2026-11-13");
   assert.equal(await card("进入三天倒计时的任务").locator(".priority-badge").textContent(), "一般");

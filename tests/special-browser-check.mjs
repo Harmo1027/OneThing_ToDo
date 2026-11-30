@@ -34,6 +34,7 @@ try {
     await card(id).locator(".edit-button").click();
     for (const [field, value] of Object.entries(fields)) await page.locator(`#edit-${field}`).setChecked(value);
     await page.locator("#edit-form .primary-button").click();
+    await page.locator("#edit-dialog").waitFor({ state: "hidden" });
   };
   await page.goto(base);
   await openTodo(page);
@@ -57,6 +58,7 @@ try {
   await card(longId).locator(".edit-button").click();
   await page.locator("#edit-priority").selectOption("urgent");
   await page.locator("#edit-form .primary-button").click();
+  await page.locator("#edit-dialog").waitFor({ state: "hidden" });
   assert.equal(await page.locator(`#urgent-list [data-id="${longId}"]`).count(), 1);
   const defaultId = await add("本组默认长期任务");
   assert.equal((await cache()).tasks.find(task => task.id === defaultId).groupId, null);

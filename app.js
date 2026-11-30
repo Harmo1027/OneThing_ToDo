@@ -76,6 +76,12 @@
   function resetSpecialFields() { specialGroups.forEach(group => { $(`#task-${group.field}`).checked = activeGroup === group.id; }); }
   const dialog = $("#group-dialog");
   const groupInput = $("#group-name");
+  const editDialog = $("#edit-dialog");
+  const groupDeleteDialog = $("#group-delete-dialog");
+  const groupDeleteDescription = $("#group-delete-description");
+  const groupDeleteWarning = $("#group-delete-warning");
+  const groupDeleteCancel = $("#group-delete-cancel");
+  const groupDeleteConfirm = $("#group-delete-confirm");
   const previewDialog = $("#task-preview-dialog");
   const previewGroup = $("#task-preview-group");
   const previewMeta = $("#task-preview-meta");
@@ -123,6 +129,9 @@
   const reviewDueCount = $("#review-due-count");
   const reviewCompleteCount = $("#review-complete-count");
   const reviewDueBadge = $("#review-due-badge");
+  const reviewCompletedList = $("#review-completed-list");
+  const reviewCompletedEmpty = $("#review-completed-empty");
+  const reviewCompletedBadge = $("#review-completed-badge");
   const focusView = $("#focus-view");
   const focusMinutesInput = $("#focus-minutes");
   const focusDurationDisplay = $("#focus-duration-display");
@@ -177,6 +186,7 @@
   let attachmentTaskId = "";
   let pendingImport = null;
   let pendingPurge = null;
+  let pendingGroupDelete = null;
   let previewSourceCard = null;
   let previewAnimation = null;
   let previewClosing = false;
@@ -985,10 +995,17 @@
     node.append(icon(iconName), element("span", "folder-name", name), element("span", "folder-count", count));
     return node;
   }
+  function customGroupRow(group, count) {
+    const row = element("div", "custom-group-row");
+    const remove = button("group-delete", `删除分组：${group.name}`, "trash");
+    remove.dataset.deleteGroup = group.id;
+    row.append(folder(group.id, group.name, count, "folder"), remove);
+    return row;
+  }
   function renderFolders() {
     const activeTasks = state.tasks.filter(task => !isDeleted(task));
     $("#system-groups").replaceChildren(folder("all", "全部待办", activeTasks.filter(task => !task.longTerm).length, "grid"), folder("ungrouped", "未分组", activeTasks.filter(task => !task.groupId).length, "inbox"), ...specialGroups.map(group => folder(group.id, group.name, activeTasks.filter(task => task[group.field]).length, group.icon)), folder("done", "已完成", activeTasks.filter(task => task.completed).length, "check"), folder("deleted", "已删除", state.tasks.filter(isDeleted).length, "trash"));
-    $("#custom-groups").replaceChildren(...state.groups.map(group => folder(group.id, group.name, activeTasks.filter(task => task.groupId === group.id).length, "folder")));
+    $("#custom-groups").replaceChildren(...state.groups.map(group => customGroupRow(group, activeTasks.filter(task => task.groupId === group.id).length)));
     $("#group-empty-hint").hidden = state.groups.length > 0;
   }
   function dueTier(task, now = Date.now()) {
@@ -1574,7 +1591,7 @@
       previewHint.textContent = "选中文字即可复制";
     }, 1600);
   });
-  function openEditor(task, area) {
+  function openEditor(task, area, source = null) {
     editing = { id: task.id, area, action: "edit", title: task.title, content: task.content, dueDate: task.dueDate, priority: task.priority, homework: task.homework, longTerm: task.longTerm };
     $("#edit-title").value = task.title;
     $("#edit-content").value = task.content;
@@ -1582,8 +1599,13 @@
     $("#edit-priority").value = task.priority;
     specialGroups.forEach(group => { $(`#edit-${group.field}`).checked = Boolean(task[group.field]); });
     $("#edit-error").textContent = "";
-    $("#edit-dialog").showModal();
+    editDialog.showModal();
+    animateSourceDialogOpen(editDialog, source);
     $("#edit-title").focus();
+  }
+  function closeEditDialog() {
+    if (editDialog.classList.contains("is-closing")) return;
+    closeSourceDialog(editDialog);
   }
   function render(focusTarget) {
     if (!["all", "ungrouped", "done", "deleted"].includes(activeGroup) && !specialGroup(activeGroup) && !state.groups.some(group => group.id === activeGroup)) activeGroup = "all";
@@ -1720,13 +1742,18 @@
   }
   for (const nav of [$("#system-groups"), $("#custom-groups")]) {
     nav.addEventListener("click", event => {
+      const remove = event.target.closest("button[data-action='group-delete']");
+      if (remove) {
+        openGroupDeleteDialog(remove.dataset.deleteGroup, remove);
+        return;
+      }
       const target = event.target.closest("button[data-group-id]");
       if (!target) return;
       activeGroup = target.dataset.groupId;
       workspaceView = "todo";
       resetSpecialFields();
       render();
-      [...nav.children].find(item => item.dataset.groupId === activeGroup)?.focus({ preventScroll: true });
+      [...nav.querySelectorAll("button[data-group-id]")].find(item => item.dataset.groupId === activeGroup)?.focus({ preventScroll: true });
     });
     nav.addEventListener("dragover", event => {
       const target = event.target.closest("button[data-group-id]");
@@ -1776,7 +1803,7 @@
       const task = state.tasks.find(item => item.id === card.dataset.id);
       if (!task) return;
       if (target.dataset.action === "edit") {
-        if (!isDeleted(task)) openEditor(task, card.dataset.area);
+        if (!isDeleted(task)) openEditor(task, card.dataset.area, card);
       } else if (target.dataset.action === "fold") {
         task.collapsed = !task.collapsed;
         commit(null, { id: task.id, area: card.dataset.area, action: "fold" });
@@ -1955,8 +1982,10 @@
     renderDaily();
     $("#daily-input").focus();
   });
-  $("#cancel-edit").addEventListener("click", () => $("#edit-dialog").close());
-  $("#edit-dialog").addEventListener("close", () => {
+  $("#cancel-edit").addEventListener("click", closeEditDialog);
+  editDialog.addEventListener("cancel", event => { event.preventDefault(); closeEditDialog(); });
+  editDialog.addEventListener("close", () => {
+    clearSourceDialogMotion(editDialog);
     const previous = editing;
     editing = null;
     if (!previous) return;
@@ -1978,6 +2007,7 @@
   }
   $("#edit-form").addEventListener("submit", event => {
     event.preventDefault();
+    if (editDialog.classList.contains("is-closing")) return;
     const text = parseText($("#edit-title").value, $("#edit-content").value);
     if (!text.title && !text.content) { $("#edit-error").textContent = "标题和正文至少填写一项。"; return; }
     if (text.title.length > 120) { $("#edit-error").textContent = "标题最多 120 个字，请将其余内容换行写入正文。"; return; }
@@ -1988,7 +2018,7 @@
     if (dueDate && !rules.validDueDate(dueDate)) { $("#edit-error").textContent = "请选择有效的截止日期。"; return; }
     const target = editing;
     Object.assign(task, text, readSpecialFields("edit"), { dueDate, priority: $("#edit-priority").value });
-    $("#edit-dialog").close();
+    closeEditDialog();
     commit("已保存修改", target);
   });
   $("#add-group-button").addEventListener("click", () => { $("#group-form").reset(); $("#group-error").textContent = ""; dialog.showModal(); groupInput.focus(); });
@@ -2008,6 +2038,51 @@
     dialog.close();
     commit(`已创建「${name}」`);
     input.focus();
+  });
+  function focusCurrentGroup() {
+    const target = [...document.querySelectorAll("#system-groups button[data-group-id], #custom-groups button[data-group-id]")].find(item => item.dataset.groupId === activeGroup);
+    (target || $("#add-group-button")).focus({ preventScroll: true });
+  }
+  function openGroupDeleteDialog(groupId, source) {
+    const group = state.groups.find(item => item.id === groupId);
+    if (!group) return;
+    pendingGroupDelete = groupId;
+    const count = state.tasks.filter(task => task.groupId === groupId).length;
+    groupDeleteDescription.textContent = count
+      ? `「${group.name}」分组中的 ${count} 件待办会移入「未分组」，待办本身不会被删除。`
+      : `「${group.name}」分组中没有待办。`;
+    groupDeleteWarning.textContent = count
+      ? "完成、置顶、已删除状态和附件都会保留；删除后可以重新创建同名分组。"
+      : "删除后分组会从左侧移除，可以随时重新创建。";
+    groupDeleteDialog.showModal();
+    animateSourceDialogOpen(groupDeleteDialog, source);
+    groupDeleteCancel.focus({ preventScroll: true });
+  }
+  function closeGroupDeleteDialog() {
+    pendingGroupDelete = null;
+    if (groupDeleteDialog.open) closeSourceDialog(groupDeleteDialog);
+  }
+  function confirmGroupDelete() {
+    const groupId = pendingGroupDelete;
+    const group = state.groups.find(item => item.id === groupId);
+    if (!group) { closeGroupDeleteDialog(); return; }
+    const count = state.tasks.filter(task => task.groupId === groupId).length;
+    pendingGroupDelete = null;
+    closeSourceDialog(groupDeleteDialog);
+    state.groups = state.groups.filter(item => item.id !== groupId);
+    for (const task of state.tasks) if (task.groupId === groupId) task.groupId = null;
+    if (activeGroup === groupId) activeGroup = "all";
+    commit(count ? `已删除分组「${group.name}」，${count} 件待办移至未分组` : `已删除分组「${group.name}」`);
+    focusCurrentGroup();
+  }
+  groupDeleteCancel.addEventListener("click", closeGroupDeleteDialog);
+  groupDeleteConfirm.addEventListener("click", confirmGroupDelete);
+  groupDeleteDialog.addEventListener("cancel", event => { event.preventDefault(); closeGroupDeleteDialog(); });
+  groupDeleteDialog.addEventListener("click", event => { if (event.target === groupDeleteDialog) closeGroupDeleteDialog(); });
+  groupDeleteDialog.addEventListener("close", () => {
+    clearSourceDialogMotion(groupDeleteDialog);
+    pendingGroupDelete = null;
+    focusCurrentGroup();
   });
 
   const calendarView = $("#calendar-view");
@@ -2794,6 +2869,39 @@
     card.append(row);
     return card;
   }
+  function reviewCompletedAt(item) {
+    return Math.max(0, ...item.reviews);
+  }
+  function reviewCompletedDateLabel(value) {
+    if (!Number.isFinite(value) || value <= 0) return "已完成";
+    const date = new Date(value);
+    const options = { month: "long", day: "numeric" };
+    if (date.getFullYear() !== new Date().getFullYear()) options.year = "numeric";
+    return new Intl.DateTimeFormat("zh-CN", options).format(date);
+  }
+  function reviewCompletedCard(item) {
+    const completedAt = reviewCompletedAt(item) || item.createdAt;
+    const card = element("li", "review-completed-card");
+    card.dataset.id = item.id;
+    const top = element("div", "review-completed-top");
+    const status = element("span", "review-completed-status");
+    status.append(icon("check"), document.createTextNode("已完成 4/4"));
+    const date = element("time", "review-completed-date", `完成于 ${reviewCompletedDateLabel(completedAt)}`);
+    date.dateTime = new Date(completedAt).toISOString();
+    top.append(status, date);
+    card.append(top, element("h3", "review-completed-title", item.title));
+    if (item.content && item.content !== item.title) card.append(element("p", "review-completed-preview", item.content));
+    const nodes = element("div", "review-completed-nodes");
+    for (const interval of REVIEW_INTERVALS) nodes.append(element("span", "review-completed-node", `✓ ${interval}天`));
+    card.append(nodes);
+    return card;
+  }
+  function renderReviewCompleted(completedRecords) {
+    reviewCompletedBadge.textContent = String(completedRecords.length);
+    reviewCompletedList.hidden = completedRecords.length === 0;
+    reviewCompletedEmpty.hidden = completedRecords.length > 0;
+    reviewCompletedList.replaceChildren(...completedRecords.map(reviewCompletedCard));
+  }
   function renderReviewDueList(records, dueRecords) {
     reviewDueBadge.textContent = String(dueRecords.length);
     reviewDueList.hidden = dueRecords.length === 0;
@@ -2974,10 +3082,14 @@
     const now = Date.now();
     const records = reviewRecords(now);
     const dueRecords = records.filter(record => record.dueIndexes.length);
+    const completedRecords = learningReviews
+      .filter(item => item.reviews.every(Boolean))
+      .sort((a, b) => (reviewCompletedAt(b) || b.createdAt) - (reviewCompletedAt(a) || a.createdAt) || b.createdAt - a.createdAt);
     reviewActiveCount.textContent = String(records.length);
     reviewDueCount.textContent = String(dueRecords.length);
-    reviewCompleteCount.textContent = String(learningReviews.filter(item => item.reviews.every(Boolean)).length);
+    reviewCompleteCount.textContent = String(completedRecords.length);
     renderReviewDueList(records, dueRecords);
+    renderReviewCompleted(completedRecords);
     renderReviewChart(records);
   }
   reviewDueList.addEventListener("click", event => {
@@ -3492,7 +3604,7 @@
     const target = event.target.closest("[data-task-id]");
     if (!target) return;
     const task = state.tasks.find(item => item.id === target.dataset.taskId);
-    if (task) openEditor(task, "calendar");
+    if (task) openEditor(task, "calendar", target.closest(".calendar-agenda-item") || target);
   });
   window.addEventListener("scroll", syncCalendarTooltipPosition, { passive: true });
   window.addEventListener("resize", syncCalendarTooltipPosition);

@@ -182,6 +182,33 @@ try {
   assert.equal(await style(page, "#toast", "filter"), "none", "提示条淡入后清除模糊");
   assert.equal(await page.locator("#toast").evaluate(el => el.classList.contains("visible")), true);
 
+  const editSourceRect = await card.boundingBox();
+  await card.locator(".edit-button").click();
+  await page.locator("#edit-dialog").waitFor({ state: "visible" });
+  const editOpenMotion = await page.locator("#edit-dialog").evaluate((dialog, sourceRect) => {
+    const animation = dialog.getAnimations().find(item => item.effect.getTiming().duration === 480);
+    if (!animation) return null;
+    const frames = animation.effect.getKeyframes();
+    animation.pause();
+    return { name: getComputedStyle(dialog).animationName, backdrop: getComputedStyle(dialog, "::backdrop").animationName, first: frames[0], sourceRect };
+  }, editSourceRect);
+  assert.ok(editOpenMotion, "编辑弹窗从卡片位置展开");
+  assert.equal(editOpenMotion.name, "none", "自定义形变接管编辑弹窗入场");
+  assert.equal(editOpenMotion.first.filter, "blur(12px)");
+  assert.doesNotMatch(editOpenMotion.first.transform, /translate(0px, 0px)/, "编辑弹窗起点位于待办卡片");
+  assert.equal(editOpenMotion.backdrop, "preview-backdrop-in", "编辑弹窗使用强背景模糊");
+  await page.locator("#edit-dialog").evaluate(dialog => dialog.getAnimations().forEach(animation => animation.finish()));
+  await page.locator("#cancel-edit").click();
+  const editCloseMotion = await page.locator("#edit-dialog").evaluate(dialog => {
+    const animation = dialog.getAnimations().find(item => item.effect.getTiming().duration === 280);
+    return animation ? { fill: animation.effect.getTiming().fill, closing: dialog.classList.contains("is-closing"), backdrop: getComputedStyle(dialog, "::backdrop").animationName } : null;
+  });
+  assert.ok(editCloseMotion, "编辑弹窗关闭时回缩");
+  assert.equal(editCloseMotion.fill, "forwards");
+  assert.equal(editCloseMotion.closing, true);
+  assert.equal(editCloseMotion.backdrop, "preview-backdrop-out");
+  await page.locator("#edit-dialog").waitFor({ state: "hidden" });
+
   await page.locator('#system-groups [data-group-id="ungrouped"]').click();
   await assertFrost();
   await page.waitForTimeout(40);

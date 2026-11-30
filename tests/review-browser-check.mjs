@@ -46,6 +46,7 @@ try {
   page.on("pageerror", error => errors.push(error.message));
   await page.clock.install({ time: now });
   const reviewCard = title => page.locator("#review-due-list .review-card").filter({ hasText: title });
+  const completedCard = title => page.locator("#review-completed-list .review-completed-card").filter({ hasText: title });
   const dueTitles = () => page.locator("#review-due-list .review-card-title").allTextContents();
   const checks = card => card.locator(".review-check").evaluateAll(nodes => nodes.map(node => ({ text: node.textContent, cls: node.className, disabled: node.disabled, pressed: node.getAttribute("aria-pressed") })));
   const schedule = () => page.locator("#review-chart .review-point").evaluateAll(nodes => nodes.map(node => ({ id: node.dataset.id, cx: Number(node.getAttribute("cx")), cy: Number(node.getAttribute("cy")), due: node.classList.contains("is-due"), title: node.querySelector("title")?.textContent })));
@@ -115,6 +116,13 @@ try {
   assert.equal(labelOverlap.labels, false, "曲线标签不应互相重叠");
   assert.equal(labelOverlap.points, false, "曲线标签不应压住圆点");
   assert.equal(await page.locator("#review-due-list .review-card").count(), 5);
+  assert.equal(await page.locator("#review-completed-badge").textContent(), "1");
+  assert.equal(await page.locator("#review-completed-list .review-completed-card").count(), 1);
+  assert.equal(await completedCard("已经复习完").count(), 1);
+  assert.equal(await completedCard("已经复习完").locator(".review-completed-status").textContent(), "已完成 4/4");
+  assert.match(await completedCard("已经复习完").locator(".review-completed-date").textContent(), /完成于 11月11日/);
+  assert.match(await completedCard("已经复习完").locator(".review-completed-preview").textContent(), /四次复习都完成了/);
+  assert.equal(await page.locator("#review-completed-empty").isVisible(), false);
   assert.deepEqual(await dueTitles(), ["逾期未复习", "第十五天的记忆", "第七天的记忆", "第三天的记忆", "昨天的记忆"]);
   assert.deepEqual((await checks(reviewCard("昨天的记忆"))).map(item => item.cls), ["review-check is-due", "review-check is-locked", "review-check is-locked", "review-check is-locked"]);
   assert.deepEqual((await checks(reviewCard("第三天的记忆"))).map(item => item.cls), ["review-check is-done", "review-check is-due", "review-check is-locked", "review-check is-locked"]);
@@ -134,6 +142,8 @@ try {
   await page.waitForTimeout(450);
   assert.equal(await reviewCard("第十五天的记忆").count(), 0);
   assert.deepEqual(await stats(), { active: "5", due: "4", cycles: "2" });
+  assert.equal(await page.locator("#review-completed-badge").textContent(), "2");
+  assert.equal(await completedCard("第十五天的记忆").count(), 1);
   assert.equal(await page.locator("#toast").textContent(), "艾宾浩斯复习完成，已完成本条记忆周期");
   assert.equal((await reviewItem("mem-day15")).reviews.every(Boolean), true);
   assert.equal((await schedule()).length, 5);
@@ -159,6 +169,8 @@ try {
   }
   assert.equal(await reviewCard("逾期未复习").count(), 0);
   assert.deepEqual(await stats(), { active: "4", due: "2", cycles: "3" });
+  assert.equal(await page.locator("#review-completed-badge").textContent(), "3");
+  assert.equal(await completedCard("逾期未复习").count(), 1);
   assert.equal((await reviewItem("mem-day20")).reviews.every(Boolean), true);
   assert.equal((await schedule()).length, 4);
   assert.equal(await page.locator("#toast").textContent(), "艾宾浩斯复习完成，已完成本条记忆周期");
@@ -170,6 +182,8 @@ try {
   await page.waitForTimeout(500);
   assert.deepEqual(await stats(), { active: "4", due: "0", cycles: "3" });
   assert.equal(await page.locator("#review-due-list").isVisible(), false);
+  assert.equal(await page.locator("#review-completed-list .review-completed-card").count(), 3);
+  assert.equal(await page.locator("#review-completed-empty").isVisible(), false);
   assert.equal(await page.locator("#review-empty").isVisible(), true);
   assert.equal(await page.locator("#review-empty-title").textContent(), "今天没有需要复习的记忆条目");
   assert.match(await page.locator("#review-empty-description").textContent(), /下一次复习在 1 天后。还有 4 条记忆在周期中/);
@@ -206,17 +220,23 @@ try {
       const chart = document.querySelector("#review-chart");
       const card = document.querySelector("#review-due-list .review-card");
       const buttons = card ? [...card.querySelectorAll(".review-check")].map(node => node.getBoundingClientRect()) : [];
+      const completedPanel = document.querySelector(".review-completed-panel");
+      const completedExample = document.querySelector("#review-completed-list .review-completed-card");
       return {
         statsColumns: getComputedStyle(stats).gridTemplateColumns.split(" ").length,
         chartWidth: chart.getBoundingClientRect().width,
         chartRight: chart.getBoundingClientRect().right,
         cardRight: card?.getBoundingClientRect().right ?? 0,
+        completedRight: completedPanel?.getBoundingClientRect().right ?? 0,
+        completedCardRight: completedExample?.getBoundingClientRect().right ?? 0,
         buttonsInside: buttons.every(rect => rect.width > 0 && rect.left >= 0 && rect.right <= innerWidth)
       };
     });
     assert.ok(layout.statsColumns === 3 || width > 700, `窄屏统计卡应三列 ${width}`);
     assert.ok(layout.chartWidth > 0 && layout.chartRight <= width, `曲线不应越界 ${width}`);
     assert.ok(layout.cardRight <= width, `记忆卡片不应越界 ${width}`);
+    assert.ok(layout.completedRight <= width, `已完成记忆面板不应越界 ${width}`);
+    assert.ok(layout.completedCardRight <= width, `已完成记忆卡片不应越界 ${width}`);
     assert.equal(layout.buttonsInside, true, `打卡按钮不应越界 ${width}`);
     if (width === 375) {
       await hideToast();

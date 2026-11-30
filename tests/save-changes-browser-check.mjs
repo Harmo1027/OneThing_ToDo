@@ -93,6 +93,7 @@ try {
   await page.locator("#edit-due-date").fill("2027-12-31");
   await page.locator("#edit-priority").selectOption("urgent");
   await page.locator("#edit-form .primary-button").click();
+  await page.locator("#edit-dialog").waitFor({ state: "hidden" });
   await page.locator("#task-list .task-card").filter({ hasText: "阅读计划" }).locator("select").selectOption("");
   await page.locator("#task-list .task-card").filter({ hasText: "阅读计划" }).locator(".pin-button").click();
   await addGroup("学习");

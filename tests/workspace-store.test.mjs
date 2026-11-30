@@ -35,6 +35,28 @@ test("按分组保存、空分组建目录、完整恢复、移动与删除清�
   assert.equal((await store.load()).state.tasks[0].pinnedAt, 3000);
 });
 
+test("删除分组时移动任务并清理空分组文件夹，保留用户文件", async () => {
+  const directory = await sandbox();
+  const store = createStore(directory);
+  const state = fixture();
+  const saved = await store.save(state, 0);
+  await access(path.join(directory, "工作", "task-work.todo.json"));
+  state.groups = state.groups.filter(group => group.id !== "group-work");
+  state.tasks.find(task => task.id === "task-work").groupId = null;
+  state.modifiedAt++;
+  const updated = await store.save(state, saved.revision);
+  await access(path.join(directory, "task-work.todo.json"));
+  await assert.rejects(access(path.join(directory, "工作")), "空分组文件夹应被清理");
+  await access(path.join(directory, "学习"));
+  await writeFile(path.join(directory, "学习", "notes.txt"), "keep me");
+  state.groups = [];
+  state.modifiedAt++;
+  await store.save(state, updated.revision);
+  await access(path.join(directory, "学习", "notes.txt"));
+  assert.equal(await readFile(path.join(directory, "学习", "notes.txt"), "utf8"), "keep me");
+  assert.equal((await store.load()).state.groups.length, 0);
+});
+
 test("特殊分组独立保存，可同时存在且不创建文件夹或移动文件", async () => {
   const directory = await sandbox();
   const store = createStore(directory);
