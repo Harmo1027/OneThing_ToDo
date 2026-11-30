@@ -2,7 +2,6 @@
 
 一件是一个本地优先的个人空间，把待办和学习安排在同一个网页里。界面为 Windows 蓝主题的液态玻璃风格，支持深浅模式、自定义背景和弹簧过渡动画。
 
-线上体验：<https://harmo1027.github.io/OneThing_ToDo/>
 
 ## 功能
 
@@ -42,7 +41,7 @@ node start.mjs
 
 ## 数据与隐私
 
-默认保存到系统「文档」目录下的 `Todo` 文件夹，包含索引、待办 JSON 和 `.attachments/` 附件。应用不使用账号或云端，数据不会上传；GitHub Pages 版本仅使用浏览器存储。
+默认保存到系统「文档」目录下的 `Todo` 文件夹，包含索引、待办 JSON 和 `.attachments/` 附件。应用不使用账号或云端，数据不会上传。
 
 导出的待办 JSON、个人课表和保存目录不要提交到仓库。`.gitignore` 已排除常见本地数据、测试数据和课表文件。
 
@@ -52,7 +51,6 @@ node start.mjs
 index.html app.js styles.css task-rules.js markdown.js   # 前端
 server.mjs workspace-store.mjs start.mjs 启动待办.cmd   # 本地服务与启动
 tests/                                                  # 单元与浏览器测试
-.github/workflows/pages.yml                             # GitHub Pages 部署
 ```
 
 ## 测试
